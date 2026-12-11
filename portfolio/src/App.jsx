@@ -1,0 +1,126 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { MotionConfig } from 'framer-motion';
+import Navbar from './components/layout/Navbar';
+import Footer from './components/layout/Footer';
+import HeroMeadow from './components/sections/HeroMeadow';
+import SelectedWork from './components/sections/SelectedWork';
+import TechStack from './components/sections/TechStack';
+import ExperienceSection from './components/sections/ExperienceSection';
+import AboutPage from './components/sections/AboutPage';
+import CaseStudySheet from './components/sections/CaseStudySheet';
+import ExperimentFullscreen from './components/sections/ExperimentFullscreen';
+import { mountHeroMeadow } from './engines/meadowEngine';
+import { playSheetSlide } from './engines/audioEngine';
+import { useTheme } from './hooks/useTheme';
+import { useSound } from './hooks/useSound';
+import { useClipboard } from './hooks/useClipboard';
+import { useScrollProgress } from './hooks/useScrollProgress';
+import { useGridStarProximity } from './hooks/useGridStarProximity';
+
+export default function App() {
+  const meadowRef = useRef(null);
+  const [activeView, setActiveView] = useState(() => (window.location.hash === '#about' ? 'about' : 'home'));
+  const [activeCaseId, setActiveCaseId] = useState(null);
+  const [activeExperimentId, setActiveExperimentId] = useState(null);
+
+  const { theme, toggleTheme } = useTheme(meadowRef);
+  const { soundEnabled, toggleSound } = useSound(meadowRef);
+  const scrollProgress = useScrollProgress();
+  const { copied: emailCopied, copy: handleCopyEmail } = useClipboard('anuj.d.dighe@gmail.com', {
+    onCopied: () => meadowRef.current?.kuroSay('email copied', true),
+  });
+
+  useGridStarProximity();
+
+  useEffect(() => {
+    const controller = mountHeroMeadow();
+    meadowRef.current = controller;
+    return () => {
+      controller.destroy();
+      meadowRef.current = null;
+    };
+  }, []);
+
+  const prevCaseRef = useRef(null);
+  useEffect(() => {
+    if (prevCaseRef.current !== activeCaseId) {
+      if (activeCaseId) playSheetSlide(true);
+      else if (prevCaseRef.current) playSheetSlide(false);
+      prevCaseRef.current = activeCaseId;
+    }
+  }, [activeCaseId]);
+
+  const handleNavigate = (view, hash) => {
+    setActiveView(view);
+    if (view === 'about') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (hash) {
+      requestAnimationFrame(() => {
+        document.querySelector(hash)?.scrollIntoView({ behavior: 'smooth' });
+      });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const handleJumpExperiments = () => {
+    setActiveView('home');
+    requestAnimationFrame(() => {
+      document.querySelector('.filter-tab[data-filter="experiments"]')?.click();
+      document.querySelector('#work')?.scrollIntoView({ behavior: 'smooth' });
+    });
+  };
+
+  const isOverlayOpen = Boolean(activeCaseId || activeExperimentId || activeView === 'about');
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <div className="scroll-progress" style={{ transform: `scaleX(${scrollProgress})` }} aria-hidden="true" />
+
+      <Navbar
+        theme={theme}
+        soundEnabled={soundEnabled}
+        activeView={activeView}
+        onNavigate={handleNavigate}
+        onToggleSound={toggleSound}
+        onToggleTheme={toggleTheme}
+        onOpenResume={() => setActiveCaseId('resume')}
+      />
+
+      <main id="top" hidden={activeView === 'about'}>
+        <HeroMeadow
+          onOpenResume={() => setActiveCaseId('resume')}
+          onCopyEmail={handleCopyEmail}
+          emailCopied={emailCopied}
+        />
+        <SelectedWork
+          isOverlayOpen={isOverlayOpen}
+          onSelectCase={setActiveCaseId}
+          onSelectExperiment={setActiveExperimentId}
+        />
+        <TechStack />
+        <ExperienceSection />
+        <Footer emailCopied={emailCopied} onCopyEmail={handleCopyEmail} />
+      </main>
+
+      {activeView === 'about' && (
+        <AboutPage
+          onBackHome={() => handleNavigate('home')}
+          onJumpExperiments={handleJumpExperiments}
+        />
+      )}
+
+      <CaseStudySheet
+        activeId={activeCaseId}
+        onClose={() => setActiveCaseId(null)}
+        onSelectCase={setActiveCaseId}
+      />
+
+      <ExperimentFullscreen
+        activeId={activeExperimentId}
+        theme={theme}
+        onClose={() => setActiveExperimentId(null)}
+      />
+    </MotionConfig>
+  );
+}

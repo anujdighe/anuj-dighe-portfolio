@@ -1,0 +1,85 @@
+import React from 'react';
+import { Volume2, VolumeX, Sun, Moon } from 'lucide-react';
+
+export default function Navbar({
+  theme,
+  soundEnabled,
+  activeView,
+  onNavigate,
+  onToggleSound,
+  onToggleTheme,
+  onOpenResume,
+}) {
+  return (
+    <header className="nav-band" role="banner">
+      <div className="grid-cell nav-inner">
+        <a
+          href="#top"
+          className="brand"
+          aria-label="Anuj D. Dighe home"
+          onClick={(e) => {
+            if (activeView === 'about') {
+              e.preventDefault();
+              onNavigate('home');
+            }
+          }}
+        >
+          <span className="status-dot" aria-hidden="true" />
+          <span>Anuj D. Dighe</span>
+        </a>
+
+        <div className="nav-center">
+          <button
+            id="soundToggle"
+            className="icon-btn"
+            type="button"
+            aria-label="Toggle Kuro sound"
+            aria-pressed={String(soundEnabled)}
+            title="Toggle Kuro purr sound"
+            onClick={onToggleSound}
+          >
+            {soundEnabled ? <Volume2 className="lucide" aria-hidden="true" /> : <VolumeX className="lucide" aria-hidden="true" />}
+          </button>
+          <button
+            id="themeToggle"
+            className="icon-btn"
+            type="button"
+            aria-label="Switch between night and day meadow"
+            title="Switch starry night / clear day"
+            onClick={onToggleTheme}
+          >
+            {theme === 'dark' ? <Sun className="lucide" aria-hidden="true" /> : <Moon className="lucide" aria-hidden="true" />}
+          </button>
+        </div>
+
+        <nav className="nav-links" aria-label="Primary">
+          <a
+            href="#work"
+            className={activeView === 'home' ? 'is-active' : ''}
+            onClick={(e) => {
+              if (activeView === 'about') {
+                e.preventDefault();
+                onNavigate('home', '#work');
+              }
+            }}
+          >
+            Work
+          </a>
+          <a
+            href="#about"
+            className={activeView === 'about' ? 'is-active' : ''}
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('about');
+            }}
+          >
+            About
+          </a>
+          <button type="button" id="openResumeNav" className="nav-resume-btn" onClick={onOpenResume}>
+            Resume
+          </button>
+        </nav>
+      </div>
+    </header>
+  );
+}

@@ -1,0 +1,82 @@
+/* ============================================================================
+   DESIGN ENGINEERING POLISH (Emil Kowalski Principles)
+   ============================================================================ */
+
+/* Tabular figures on all numeric indicators to prevent layout jitter */
+.section-index,
+.project-idx,
+.stack-idx,
+.exp-year,
+.exp-section-meta,
+.sunny-card-tier,
+.sunny-card-bounty {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Readable measure on editorial body copy */
+.about-prose p,
+.beyond-card p {
+  max-width: 65ch;
+}
+
+/* Tactile press feedback on all interactive buttons */
+.ui-btn,
+.btn-primary,
+.btn-outline,
+.nav-cta,
+.about-back-btn,
+.beyond-link-btn,
+.sunny-btn,
+.exp-full-back {
+  transition:
+    transform var(--dur-press) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+.ui-btn:active,
+.btn-primary:active,
+.btn-outline:active,
+.nav-cta:active,
+.about-back-btn:active,
+.beyond-link-btn:active,
+.sunny-btn:active,
+.exp-full-back:active {
+  transform: scale(0.97);
+}
+
+/* Floating Work Cursor: strictly below overlays + never visible over fullscreen/sheets */
+.work-cursor {
+  z-index: var(--z-cursor) !important;
+}
+.cs-layer {
+  z-index: var(--z-sheet);
+}
+.exp-full-layer {
+  z-index: var(--z-fullscreen);
+}
+.sunny-card-backdrop {
+  z-index: var(--z-modal);
+}
+.sunny-modal-backdrop {
+  z-index: var(--z-sheets-modal);
+}
+
+/* Gate decorative hover motion behind fine-pointer devices */
+@media (hover: none), (pointer: coarse) {
+  .work-cursor {
+    display: none !important;
+  }
+}
+
+/* Respect reduced motion gracefully: keep opacity cues, remove spatial travel */
+@media (prefers-reduced-motion: reduce) {
+  .about-page,
+  .sunny-player-card {
+    animation: none !important;
+  }
+  .exp-details-inner {
+    filter: none !important;
+    transform: none !important;
+  }
+}

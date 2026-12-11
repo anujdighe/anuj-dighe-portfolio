@@ -1,0 +1,77 @@
+/* ============================================================================
+   DESIGN TOKENS — Single Source of Truth (Dark Default + Light Theme)
+   ============================================================================ */
+:root {
+  /* Palette — Surfaces & Text */
+  --bg: #07090e;
+  --bg-elev: #0c0f17;
+  --bg-subtle: #121622;
+  --ink: #f3efe8;
+  --ink-secondary: #a2a6b2;
+  --ink-muted: #666b78;
+
+  /* Borders & Hairline Grid */
+  --line: rgba(243, 239, 232, 0.085);
+  --line-strong: rgba(243, 239, 232, 0.20);
+  --node: rgba(243, 239, 232, 0.32);
+  --surface-hover: rgba(243, 239, 232, 0.028);
+
+  /* Brand & Semantic Accents */
+  --accent: #dfb074;
+  --status-live: #22c55e;
+  --status-live-ring: rgba(34, 197, 94, 0.22);
+  --status-paused: #f59e0b;
+  --status-heart: #fb7185;
+  --overlay-scrim: rgba(7, 9, 14, 0.62);
+  --bubble-bg: rgba(12, 15, 23, 0.88);
+  --bubble-border: rgba(243, 239, 232, 0.18);
+  --bubble-ink: #f3efe8;
+
+  /* Typography */
+  --font-display: 'Bricolage Grotesque', 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  /* Layout & Radii */
+  --rail-w: 960px;
+  --nav-h: 58px;
+  --radius-sm: 6px;
+  --radius: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-card: 22px;
+  --radius-pill: 999px;
+
+  /* Motion — Emil Kowalski Custom Curves & Durations */
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-press: 140ms;
+  --dur-fast: 180ms;
+  --dur-base: 240ms;
+  --dur-sheet: 360ms;
+
+  /* Z-Index Scale (guarantees Work Cursor never floats above overlays) */
+  --z-nav: 80;
+  --z-cursor: 140;
+  --z-sheet: 150;
+  --z-fullscreen: 160;
+  --z-modal: 220;
+  --z-sheets-modal: 230;
+}
+
+html[data-theme="light"] {
+  --bg: #f6f4ef;
+  --bg-elev: #fbfaf6;
+  --bg-subtle: #edeae2;
+  --ink: #14171d;
+  --ink-secondary: #515662;
+  --ink-muted: #828794;
+  --line: rgba(20, 23, 29, 0.095);
+  --line-strong: rgba(20, 23, 29, 0.22);
+  --node: rgba(20, 23, 29, 0.30);
+  --accent: #8e5f25;
+  --surface-hover: rgba(20, 23, 29, 0.025);
+  --overlay-scrim: rgba(20, 23, 29, 0.42);
+}
