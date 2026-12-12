@@ -3269,11 +3269,7 @@
     }
     .about-page {
       padding-top: var(--nav-h);
-      animation: aboutPageIn 0.36s var(--ease) backwards;
-    }
-    @keyframes aboutPageIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
+      /* Entry/exit is driven by framer-motion (mirrored slide-out on back) */
     }
     .about-header-cell {
       display: flex;
@@ -4157,7 +4153,6 @@
       flex-direction: column;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.28s var(--ease);
     }
     .exp-full-layer[data-open="true"] {
       opacity: 1;

@@ -211,10 +211,12 @@ export default function CaseStudySheet({ activeId, onClose, onSelectCase }) {
   return (
     <AnimatePresence>
       {data && (
-        <div
+        <motion.div
+          key="cs-layer"
           className="cs-layer"
           id="csLayer"
           data-open="true"
+          initial={false}
           onPointerMove={(e) => {
             if (e.pointerType === 'touch' || window.innerWidth <= 960) return;
             const s = gooStateRef.current;
@@ -643,7 +645,7 @@ export default function CaseStudySheet({ activeId, onClose, onSelectCase }) {
               </motion.div>
             )}
           </AnimatePresence>
-        </div>
+        </motion.div>
       )}
     </AnimatePresence>
   );

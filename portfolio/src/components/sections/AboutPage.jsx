@@ -1,11 +1,20 @@
 import React from 'react';
+import { motion } from 'framer-motion';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import ThousandSunnyPlayground from './ThousandSunnyPlayground';
 import { playFilterClick } from '../../engines/audioEngine';
 
 export default function AboutPage({ onBackHome, onJumpExperiments }) {
   return (
-    <div id="aboutPage" className="about-page" aria-label="About Anuj D. Dighe">
+    <motion.div
+      id="aboutPage"
+      className="about-page"
+      aria-label="About Anuj D. Dighe"
+      initial={{ opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: 6 }}
+      transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+    >
       <section className="grid-band" aria-label="About Header">
         <div className="grid-cell about-header-cell">
           <div className="section-title-group">
@@ -91,6 +100,6 @@ export default function AboutPage({ onBackHome, onJumpExperiments }) {
       </section>
 
       <ThousandSunnyPlayground />
-    </div>
+    </motion.div>
   );
 }

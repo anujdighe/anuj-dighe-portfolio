@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { MotionConfig } from 'framer-motion';
+import { AnimatePresence, MotionConfig } from 'framer-motion';
 import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
 import HeroMeadow from './components/sections/HeroMeadow';
@@ -108,12 +108,15 @@ export default function App() {
         />
       </main>
 
-      {activeView === 'about' && (
-        <AboutPage
-          onBackHome={() => handleNavigate('home')}
-          onJumpExperiments={handleJumpExperiments}
-        />
-      )}
+      <AnimatePresence>
+        {activeView === 'about' && (
+          <AboutPage
+            key="about-page"
+            onBackHome={() => handleNavigate('home')}
+            onJumpExperiments={handleJumpExperiments}
+          />
+        )}
+      </AnimatePresence>
 
       <CaseStudySheet
         activeId={activeCaseId}

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowLeft } from 'lucide-react';
 import { CASE_STUDIES } from '../../data/portfolioData';
 import { playFilterClick } from '../../engines/audioEngine';
@@ -27,11 +28,23 @@ export default function ExperimentFullscreen({ activeId, theme, onClose }) {
     }
   }, [theme]);
 
-  if (!activeId) return null;
-  const data = CASE_STUDIES[activeId];
+  const data = activeId ? CASE_STUDIES[activeId] : null;
 
   return (
-    <div className="exp-full-layer" data-open="true" role="dialog" aria-modal="true" aria-label="Experiment Preview">
+    <AnimatePresence>
+      {activeId && (
+        <motion.div
+          key="exp-layer"
+          className="exp-full-layer"
+          data-open="true"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Experiment Preview"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+        >
       <button
         type="button"
         className="exp-full-back"
@@ -99,6 +112,8 @@ export default function ExperimentFullscreen({ activeId, theme, onClose }) {
           </div>
         ) : null}
       </div>
-    </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }
