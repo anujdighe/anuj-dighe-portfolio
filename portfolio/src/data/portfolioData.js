@@ -203,21 +203,82 @@ export const CASE_STUDIES = {
           linkHref: 'https://anujdighe.framer.website/sociolinq_design_system_casestudy'
         },
         'payroll': {
-          kicker: 'SociolinQ Technologies · 2026',
-          title: 'Payroll & Shift Management',
-          cover: './assets/proj_payroll.webp',
-          stats: [
+          editorial: true,
+          kicker: 'SociolinQ · 2026',
+          title: 'Payroll for an enterprise HR platform',
+          lead: 'HR admins rebuilt the same picture by hand every month. I redesigned the run so one wrong number can’t slip through.',
+          meta: [
             { label: 'Role', value: 'Product Designer' },
-            { label: 'Platform', value: 'Enterprise Web App' },
-            { label: 'Focus', value: 'Dense Data & Exceptions' }
+            { label: 'Scope', value: 'Payroll run flow, shift rosters, attendance exceptions, verification states' },
+            { label: 'Tools', value: 'Figma, Storybook, Claude Code' },
+            { label: 'Product Status', value: 'Unreleased enterprise HRMS' }
           ],
-          problem: 'HR admins had to cross-check shift rosters, overtime exceptions, and pending onboarding documents across disconnected tables before running monthly payroll—leading to missed exceptions and tedious manual checks.',
-          decisions: [
-            'Surfaced attendance and shift anomalies inline with clear status markers and tabular numeric alignment so reviewers scan exceptions in seconds.',
-            'Broke multi-step payroll finalization into verifiable checkpoints with explicit draft vs. verified states.',
-            'Kept dense enterprise tables calm by relying on 1px hairlines and clear typographic hierarchy instead of heavy nested cards.'
+          sections: [
+            {
+              heading: 'Problem',
+              group: 'opening',
+              shortLabel: 'Problem',
+              paragraphs: [
+                'Payroll touched five places in the product: shift rosters, overtime approvals, attendance exceptions, onboarding documents and the payroll run itself. Each screen had its own table, its own totals and its own idea of what “confirmed” meant, so admins rebuilt the same picture by hand every month.',
+                'When an exception was missed, the cost was not a bad UX metric. It was a wrong payment.'
+              ]
+            },
+            {
+              heading: 'My approach',
+              group: 'opening',
+              shortLabel: 'My approach',
+              paragraphs: [
+                'I sat with the payroll team through two end-to-end runs and mapped every place a number could change. Then I designed one verification flow that pulls those sources into a single run, ranks exceptions by what they affect, and separates draft from verified states so a run can be checked before it is committed.'
+              ]
+            },
+            {
+              heading: 'One run instead of five tabs',
+              shortLabel: 'One run',
+              paragraphs: [
+                'The first change was structural. Instead of asking admins to visit the roster, overtime, attendance and onboarding screens and remember what they had already checked, the payroll run becomes the only place the run is assembled. Each source arrives as a checkpoint with a count and a status, so the start of a run already tells you where the work is.'
+              ],
+              visual: 'flow'
+            },
+            {
+              heading: 'Exceptions you can see',
+              shortLabel: 'Exceptions',
+              paragraphs: [
+                'Dense tables are only easy to scan when the numbers line up. I set every amount in tabular figures and right-aligned it to a shared column, moved status out of sentence text into a small chip, and grouped exceptions by the pay component they affect. Reviewers can now see what is wrong, how many there are and where they sit before reading a single row.'
+              ],
+              visual: 'exceptions'
+            },
+            {
+              heading: 'Draft is not verified',
+              shortLabel: 'Run states',
+              paragraphs: [
+                'A single “Run payroll” button treated a rough draft and a checked run as the same object. I split the run into three explicit states — draft, in review and verified — and made the totals lock once they are verified. The footer action changes copy and weight with the state, so the interface never lets a review be mistaken for a commitment.'
+              ],
+              visual: 'states'
+            },
+            {
+              heading: 'A system that lives in code too',
+              shortLabel: 'Living in code',
+              paragraphs: [
+                'Payroll was built on the shared SociolinQ design system rather than screenshots. The run states, exception chips and table tokens live in the same component library as the rest of the product, which kept the dense screens consistent and let engineering implement the states exactly as designed.'
+              ],
+              visual: 'system'
+            },
+            {
+              heading: 'What changed',
+              shortLabel: 'What changed',
+              paragraphs: [
+                'The run is assembled and verified in one place instead of across five screens. Exceptions surface at the start of the run rather than after the fact, and the draft, review and verified states are visible in both the interface and the code that builds it.',
+                'Payroll is dense by nature, and the redesign does not make it smaller. It makes the order of work explicit: confirm the sources, clear the exceptions, then lock the totals. Every screen in the flow is built from the shared design system, so the next change inherits the same rules.',
+                'The product is not released, so adoption and error rates were not measured. What exists is a verified flow and a component set the team can ship and extend — the part of the work that outlives the screens themselves.'
+              ]
+            }
           ],
-          outcome: 'Streamlined end-of-month payroll verification and unified shift configuration with the new HRMS component library.',
+          nextCase: {
+            id: 'squidly',
+            title: 'Squidly Expense Tracker',
+            subtitle: 'Calm budgeting built around a 2-tap quick-log flow',
+            image: './assets/proj_squidly.webp'
+          },
           linkText: 'Discuss This Project',
           linkHref: 'mailto:anuj.d.dighe@gmail.com?subject=Payroll%20%26%20Shift%20UX%20Case%20Study'
         },

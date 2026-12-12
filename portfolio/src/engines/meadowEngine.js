@@ -1,5 +1,6 @@
 import {
   isSoundEnabled,
+  isPurrActive,
   ensureAudioCtx,
   startHoverPurr,
   stopHoverPurr,
@@ -48,6 +49,8 @@ export function mountHeroMeadow() {
   };
 
   let audioUnlocked = true;
+  // Shared with destroy(): the Kuro/Bee animation loop lives inside the try block below
+  let kuroBeeRafId = null;
   try {
 // --- 3B. Living Meadow Atmosphere Canvas (Fireflies & Twinkling Stars / Sunlight Motes) ---
       const heroEl = document.getElementById('heroPlayground');
@@ -307,7 +310,6 @@ export function mountHeroMeadow() {
       let angryUntil = 0;
       let dizzyUntil = 0;
       let wasLocked = false;
-      let rafId = null;
 
       // Meadow Bee Companion state
       const beeWrap = document.getElementById('meadowBee');
@@ -773,10 +775,11 @@ export function mountHeroMeadow() {
       });
 
       function tickMeadow(now) {
-        renderAtmosphere(now);
+        try {
+          renderAtmosphere(now);
 
-        const isAngry = now < angryUntil;
-        const isDizzy = !isAngry && now < dizzyUntil;
+          const isAngry = now < angryUntil;
+          const isDizzy = !isAngry && now < dizzyUntil;
         const isSulking = playPhase === 'falling' || playPhase === 'sulkWalk' || playPhase === 'sulkCorner' || now < sulkUntil;
         const isLocked = isAngry || isDizzy || isSulking;
         kuroWrap.classList.toggle('is-angry', isAngry || playPhase === 'falling' || playPhase === 'sulkWalk');
@@ -994,9 +997,10 @@ export function mountHeroMeadow() {
             nextZzzAt = now + 980;
           }
           // Gentle cozy sleeping purr while curled up on buttons & hero is visible
-          if (soundEnabled && audioUnlocked && heroInView && !activePurr) {
+          const purring = isPurrActive();
+          if (soundEnabled && audioUnlocked && heroInView && !purring) {
             startHoverPurr(0.11);
-          } else if ((!soundEnabled || !heroInView) && activePurr && !hoveringCat) {
+          } else if ((!soundEnabled || !heroInView) && purring && !hoveringCat) {
             stopHoverPurr();
           }
         } else if (playPhase === 'awakeButtons') {
@@ -1211,12 +1215,14 @@ export function mountHeroMeadow() {
           }
           setFrame(now < blinkUntil ? 1 : 0);
         }
-
-        rafId = requestAnimationFrame(tickMeadow);
+        } catch (e) {
+          console.warn('[meadow] tickMeadow error:', e);
+        }
+        kuroBeeRafId = requestAnimationFrame(tickMeadow);
       }
 
-      if (rafId) cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(tickMeadow);
+      if (kuroBeeRafId) cancelAnimationFrame(kuroBeeRafId);
+      kuroBeeRafId = requestAnimationFrame(tickMeadow);
 
       
 // --- Interactive Celestial Day/Night Sweep & Real Botanical Meadow Grass System ---
@@ -1770,15 +1776,15 @@ export function mountHeroMeadow() {
     }
   }
 
-  let rafId = null;
+  let grassRafId = null;
   let isVisible = true;
   function loop(now) {
-    if (!isVisible) { rafId = null; return; }
-    renderFrame(now);
-    rafId = requestAnimationFrame(loop);
+    if (!isVisible) { grassRafId = null; return; }
+    try { renderFrame(now); } catch (e) { console.warn('[meadowGrass] renderFrame error:', e); }
+    grassRafId = requestAnimationFrame(loop);
   }
   function startLoop() {
-    if (rafId === null && isVisible) rafId = requestAnimationFrame(loop);
+    if (grassRafId === null && isVisible) grassRafId = requestAnimationFrame(loop);
   }
 
   function resize() {
@@ -1891,7 +1897,7 @@ export function mountHeroMeadow() {
     },
     resize: resize,
     destroy: function () {
-      if (rafId !== null) cancelAnimationFrame(rafId);
+      if (grassRafId !== null) cancelAnimationFrame(grassRafId);
       visObserver.disconnect();
       resizeObserver.disconnect();
     }
@@ -1930,7 +1936,7 @@ export function mountHeroMeadow() {
     },
     destroy() {
       window.clearInterval(soundSyncInterval);
-      if (typeof rafId !== 'undefined' && rafId) cancelAnimationFrame(rafId);
+      if (kuroBeeRafId) cancelAnimationFrame(kuroBeeRafId);
       if (window.__meadowGrass && window.__meadowGrass.destroy) {
         window.__meadowGrass.destroy();
       }

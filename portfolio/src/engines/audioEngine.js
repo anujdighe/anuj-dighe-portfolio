@@ -808,6 +808,10 @@ export function isSoundEnabled() {
   return soundEnabled;
 }
 
+export function isPurrActive() {
+  return Boolean(activePurr);
+}
+
 export function setSoundEnabled(next) {
   soundEnabled = Boolean(next);
   if (!soundEnabled) {

@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, ArrowUpRight, Download } from 'lucide-react';
 import { CASE_STUDIES, RESUME_CONTENT } from '../../data/portfolioData';
 import { playFilterClick } from '../../engines/audioEngine';
+import PayrollFigure from '../ui/PayrollFigure';
 
 const EDITORIAL_SHORT_LABELS = [
   'Problem',
@@ -40,6 +41,17 @@ export default function CaseStudySheet({ activeId, onClose, onSelectCase }) {
   const [progressPct, setProgressPct] = useState(0);
   const [lightboxImg, setLightboxImg] = useState(null);
 
+  // Refs mirror the latest values so the global Escape/ j / k listener can stay
+  // mounted for the whole sheet lifetime without re-running (and resetting scroll) on each tick.
+  const activeSectionRef = useRef(0);
+  const tocItemsRef = useRef([]);
+  const lightboxRef = useRef(null);
+  const onCloseRef = useRef(onClose);
+
+  activeSectionRef.current = activeSection;
+  lightboxRef.current = lightboxImg;
+  onCloseRef.current = onClose;
+
   const isResume = activeId === 'resume';
   const data = isResume ? RESUME_CONTENT : activeId ? CASE_STUDIES[activeId] : null;
   const isEditorial = Boolean(data && !isResume && data.sections && data.sections.length > 0);
@@ -53,7 +65,7 @@ export default function CaseStudySheet({ activeId, onClose, onSelectCase }) {
             { id: 'cs-sec-overview', label: 'Overview' },
             ...data.sections.map((s, i) => ({
               id: `cs-sec-${i + 1}`,
-              label: EDITORIAL_SHORT_LABELS[i] || s.heading,
+              label: s.shortLabel || EDITORIAL_SHORT_LABELS[i] || s.heading,
             })),
           ]
         : [
@@ -63,6 +75,8 @@ export default function CaseStudySheet({ activeId, onClose, onSelectCase }) {
             ...(data.outcome ? [{ id: 'cs-sec-outcome', label: 'Outcome' }] : []),
           ]
     : [];
+
+  tocItemsRef.current = tocItems;
 
   const stepGooBack = () => {
     const s = gooStateRef.current;
@@ -164,19 +178,21 @@ export default function CaseStudySheet({ activeId, onClose, onSelectCase }) {
 
     const onKeyDown = (e) => {
       if (e.key === 'Escape') {
-        if (lightboxImg) setLightboxImg(null);
-        else onClose();
+        if (lightboxRef.current) setLightboxImg(null);
+        else onCloseRef.current();
         return;
       }
-      if (!lightboxImg && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      if (!lightboxRef.current && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        const items = tocItemsRef.current;
+        const idx = activeSectionRef.current;
         const k = e.key.toLowerCase();
-        if (k === 'j' && activeSection < tocItems.length - 1) {
+        if (k === 'j' && idx < items.length - 1) {
           e.preventDefault();
-          scrollToSection(tocItems[activeSection + 1].id);
+          scrollToSection(items[idx + 1].id);
           playFilterClick();
-        } else if (k === 'k' && activeSection > 0) {
+        } else if (k === 'k' && idx > 0) {
           e.preventDefault();
-          scrollToSection(tocItems[activeSection - 1].id);
+          scrollToSection(items[idx - 1].id);
           playFilterClick();
         }
       }
@@ -186,7 +202,7 @@ export default function CaseStudySheet({ activeId, onClose, onSelectCase }) {
       document.body.style.overflow = '';
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [activeId, onClose, lightboxImg, activeSection, tocItems.length]);
+  }, [activeId]);
 
   const stepLabel = tocItems.length
     ? `${String(activeSection + 1).padStart(2, '0')} / ${String(tocItems.length).padStart(2, '0')}`
@@ -370,9 +386,9 @@ export default function CaseStudySheet({ activeId, onClose, onSelectCase }) {
                         </a>
                       </div>
                     ) : (
-                      data.link && (
+                      (data.linkHref || data.link) && (
                         <a
-                          href={data.link}
+                          href={data.linkHref || data.link}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="btn-outline"
@@ -452,24 +468,44 @@ export default function CaseStudySheet({ activeId, onClose, onSelectCase }) {
                       </section>
 
                       <div className="cs-editorial">
-                        {data.sections.map((sec, idx) => (
-                          <section className="cs-editorial-section" id={`cs-sec-${idx + 1}`} key={sec.heading}>
-                            <h3>{sec.heading}</h3>
-                            {sec.paragraphs && sec.paragraphs.map((p, pi) => <p key={pi}>{p}</p>)}
-                            {sec.image && (
-                              <figure className="cs-editorial-fig">
-                                <img
-                                  src={sec.image}
-                                  alt={sec.imageAlt || sec.heading}
-                                  loading="lazy"
-                                  onClick={() =>
-                                    setLightboxImg({ src: sec.image, alt: sec.imageAlt || sec.heading })
-                                  }
-                                />
-                              </figure>
-                            )}
-                          </section>
-                        ))}
+                        {data.sections.map((sec, idx) => {
+                          const prev = data.sections[idx - 1];
+                          if (sec.group && prev && prev.group === sec.group) return null;
+
+                          const group = sec.group
+                            ? data.sections.reduce(
+                                (acc, s, i) => (s.group === sec.group ? [...acc, { s, i }] : acc),
+                                []
+                              )
+                            : [{ s: sec, i: idx }];
+
+                          return (
+                            <div
+                              className={sec.group ? 'cs-editorial-group' : 'cs-editorial-row'}
+                              key={sec.heading}
+                            >
+                              {group.map(({ s, i }) => (
+                                <section className="cs-editorial-section" id={`cs-sec-${i + 1}`} key={s.heading}>
+                                  <h3>{s.heading}</h3>
+                                  {s.paragraphs && s.paragraphs.map((p, pi) => <p key={pi}>{p}</p>)}
+                                  {s.visual && <PayrollFigure kind={s.visual} />}
+                                  {s.image && (
+                                    <figure className="cs-editorial-fig">
+                                      <img
+                                        src={s.image}
+                                        alt={s.imageAlt || s.heading}
+                                        loading="lazy"
+                                        onClick={() =>
+                                          setLightboxImg({ src: s.image, alt: s.imageAlt || s.heading })
+                                        }
+                                      />
+                                    </figure>
+                                  )}
+                                </section>
+                              ))}
+                            </div>
+                          );
+                        })}
                       </div>
                     </>
                   ) : (
@@ -567,7 +603,7 @@ export default function CaseStudySheet({ activeId, onClose, onSelectCase }) {
                       onClick={() => onSelectCase(data.nextCase.id)}
                     >
                       <div className="cs-next-left">
-                        <img className="cs-next-thumb" src="./assets/proj_payroll.webp" alt="" />
+                        <img className="cs-next-thumb" src={data.nextCase.image || data.nextCase.cover || './assets/proj_payroll.webp'} alt="" />
                         <div>
                           <div className="cs-next-kicker">Next Case Study</div>
                           <div className="cs-next-title">{data.nextCase.title}</div>

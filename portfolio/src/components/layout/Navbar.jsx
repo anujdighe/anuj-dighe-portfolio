@@ -1,5 +1,6 @@
 import React from 'react';
 import { Volume2, VolumeX, Sun, Moon } from 'lucide-react';
+import SignatureMark from '../ui/SignatureMark';
 
 export default function Navbar({
   theme,
@@ -24,8 +25,7 @@ export default function Navbar({
             }
           }}
         >
-          <span className="status-dot" aria-hidden="true" />
-          <span>Anuj D. Dighe</span>
+          <SignatureMark playOn="mount" replayOnHover className="brand-sig" />
         </a>
 
         <div className="nav-center">

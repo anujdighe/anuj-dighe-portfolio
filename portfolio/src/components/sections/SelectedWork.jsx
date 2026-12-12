@@ -28,7 +28,9 @@ export default function SelectedWork({ onSelectCase, onSelectExperiment, isOverl
       const activeBtn = container.querySelector('.filter-tab.active');
       if (!activeBtn) return;
 
-      const x = activeBtn.offsetLeft - 3;
+      // The gooey track spans the container's padding box, so offsetLeft already
+      // lines the pill up with the tab (no extra padding offset).
+      const x = activeBtn.offsetLeft;
       const w = activeBtn.offsetWidth;
       pill.style.transition = animate ? '' : 'none';
       trail.style.transition = animate ? '' : 'none';

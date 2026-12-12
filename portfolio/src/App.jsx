@@ -100,7 +100,12 @@ export default function App() {
         />
         <TechStack />
         <ExperienceSection />
-        <Footer emailCopied={emailCopied} onCopyEmail={handleCopyEmail} />
+        <Footer
+          emailCopied={emailCopied}
+          onCopyEmail={handleCopyEmail}
+          theme={theme}
+          onToggleTheme={toggleTheme}
+        />
       </main>
 
       {activeView === 'about' && (
