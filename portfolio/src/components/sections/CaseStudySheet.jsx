@@ -312,7 +312,13 @@ export default function CaseStudySheet({ activeId, onClose, onSelectCase }) {
             aria-labelledby="drawerTitle"
             initial={{ x: '100%' }}
             animate={{ x: hoverDismiss ? 8 : 0 }}
-            exit={{ x: '100%' }}
+            exit={{
+              x: '100%',
+              // Softer spring than entry: the settle tail happens as a vanishing
+              // sliver at the screen edge, so the close needs ~25% more wall
+              // time for its visible motion to match the open.
+              transition: { type: 'spring', stiffness: 200, damping: 27, mass: 0.9 },
+            }}
             transition={{ type: 'spring', stiffness: 320, damping: 34, mass: 0.9 }}
             style={{ pointerEvents: 'auto' }}
           >
