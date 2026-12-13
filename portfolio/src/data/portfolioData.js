@@ -1,5 +1,9 @@
 // Structured portfolio content, case studies, stack tools, and experience
 
+// Bump when a demo file in /public/demos changes so browsers don't reuse a
+// cached copy of the previous prototype at the same URL.
+export const DEMO_VERSION = '2';
+
 export const WORK_GROUPS = {
   sociolinq: [
     {
@@ -215,7 +219,7 @@ export const CASE_STUDIES = {
               id: 'sec-code',
               tocLabel: 'Storybook',
               heading: 'The system as a working Storybook',
-              liveEmbedUrl: './demos/hrms.html',
+              liveEmbedUrl: `./demos/hrms.html?v=${DEMO_VERSION}`,
               paragraphs: [
                 'The design system is not only documented in Figma. The type steps, semantic tokens, and button rules are built as working Storybook components, so the system exists in code as well as on the canvas.',
                 'Designers and engineers inspect the same component with the same tokens and states, which keeps what ships aligned with what was designed.'
@@ -340,7 +344,7 @@ export const CASE_STUDIES = {
         'townsync': {
           kicker: 'Personal Product · 2025',
           title: 'TownSync Events',
-          liveEmbedUrl: './demos/townsync.html'
+          liveEmbedUrl: `./demos/townsync.html?v=${DEMO_VERSION}`
         },
         'ai-studio': {
           kicker: 'AI Prototyping · 2026',

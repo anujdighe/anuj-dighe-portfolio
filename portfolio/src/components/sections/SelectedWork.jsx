@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { WORK_GROUPS } from '../../data/portfolioData';
+import { WORK_GROUPS, DEMO_VERSION } from '../../data/portfolioData';
 import { playTileOpen } from '../../engines/audioEngine';
 import { EASE, DURATION, VIEWPORT_ONCE } from '../../theme/motion';
 import { useWorkCursor } from '../../hooks/useWorkCursor';
@@ -96,7 +96,7 @@ export default function SelectedWork({ onSelectCase, onSelectExperiment, isOverl
           <div className="project-shot is-demo">
             <iframe
               className="demo-frame"
-              src={`./demos/${item.demo}.html`}
+              src={`./demos/${item.demo}.html?v=${DEMO_VERSION}`}
               title={`${item.title} interactive demo`}
               loading="lazy"
               allowTransparency="true"
