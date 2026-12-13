@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { EXPERIENCE_ROWS } from '../../data/experienceData';
-import { playFilterClick } from '../../engines/audioEngine';
+import { ArrowUpRight } from 'lucide-react';
 import { REVEAL_VARIANTS, VIEWPORT_ONCE } from '../../theme/motion';
 import SectionHeader from '../ui/SectionHeader';
 import AccordionItem from '../ui/AccordionItem';
@@ -30,7 +30,6 @@ export default function ExperienceSection() {
               isOpen={openIdx === idx}
               onToggle={() => {
                 setOpenIdx(openIdx === idx ? -1 : idx);
-                playFilterClick();
               }}
             />
           ))}

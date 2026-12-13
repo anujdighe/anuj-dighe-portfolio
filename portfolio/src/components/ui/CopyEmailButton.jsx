@@ -15,6 +15,7 @@ export default function CopyEmailButton({
       id={id}
       className={`ui-btn ${className}${copied ? ' is-copied' : ''}`}
       aria-live="polite"
+      data-ui-sound="custom"
       onClick={onClick}
     >
       <span className="copy-icon-slot" aria-hidden="true">

@@ -102,6 +102,7 @@ export default function HeroMeadow({ onOpenResume, onCopyEmail, emailCopied }) {
                 type="button"
                 id="openResumeHero"
                 className="btn-glass surface-btn magnetic-btn"
+                data-ui-sound="custom"
                 onClick={onOpenResume}
               >
                 <FileText className="lucide" aria-hidden="true" />
@@ -112,6 +113,7 @@ export default function HeroMeadow({ onOpenResume, onCopyEmail, emailCopied }) {
                 id="copyEmailHero"
                 className={`btn-glass surface-btn magnetic-btn${emailCopied ? ' is-copied' : ''}`}
                 aria-live="polite"
+                data-ui-sound="custom"
                 onClick={onCopyEmail}
               >
                 <span className="copy-icon-slot" aria-hidden="true">

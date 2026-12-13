@@ -2,7 +2,6 @@ import React, { useEffect, useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowLeft } from 'lucide-react';
 import { CASE_STUDIES } from '../../data/portfolioData';
-import { playFilterClick } from '../../engines/audioEngine';
 
 export default function ExperimentFullscreen({ activeId, theme, onClose }) {
   const iframeRef = useRef(null);
@@ -49,7 +48,6 @@ export default function ExperimentFullscreen({ activeId, theme, onClose }) {
         type="button"
         className="exp-full-back"
         onClick={() => {
-          playFilterClick();
           onClose();
         }}
         aria-label="Back to portfolio"

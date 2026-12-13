@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Download } from 'lucide-react';
 import { CASE_STUDIES, RESUME_CONTENT } from '../../data/portfolioData';
-import { ensureAudioCtx, isSoundEnabled, playFilterClick, playSheetSlide } from '../../engines/audioEngine';
+import { ensureAudioCtx, isSoundEnabled, playHoverTick, playSheetSlide, playTileOpen } from '../../engines/audioEngine';
 import PayrollFigure from '../ui/PayrollFigure';
 import './caseStudySheet.css';
 
@@ -226,7 +226,7 @@ export default function CaseStudySheet({ activeId, onClose, onSelectCase }) {
     const isDetachedNow = s.active && pull > 24;
     if (isDetachedNow && !s.wasDetached) {
       s.bounceVel = 0.085;
-      playFilterClick();
+      playHoverTick();
     }
     s.wasDetached = isDetachedNow;
     s.bounceVel = (s.bounceVel + (0 - s.bounce) * 0.24) * 0.72;
@@ -270,7 +270,6 @@ export default function CaseStudySheet({ activeId, onClose, onSelectCase }) {
     const main = mainRef.current;
     const el = sectionId ? document.getElementById(sectionId) : null;
     if (!main || !el) return;
-    playFilterClick();
     setActiveIdx(idx);
     const top = main.scrollTop + el.getBoundingClientRect().top - main.getBoundingClientRect().top - 36;
     main.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
@@ -621,7 +620,6 @@ export default function CaseStudySheet({ activeId, onClose, onSelectCase }) {
                           <figure
                             className="cs-media-full"
                             onClick={() => {
-                              playFilterClick();
                               setLightbox({
                                 src: sec.image,
                                 alt: sec.imageAlt || sec.heading,
@@ -656,8 +654,9 @@ export default function CaseStudySheet({ activeId, onClose, onSelectCase }) {
                         <button
                           type="button"
                           className="cs-next-card"
+                          data-ui-sound="custom"
                           onClick={() => {
-                            playFilterClick();
+                            playTileOpen(4);
                             onSelectCase(study.nextCase.id);
                           }}
                         >

@@ -108,7 +108,7 @@ export default function AboutPortrait() {
       : "Show more";
 
   return (
-    <div ref={rootRef} className="about-portrait-root">
+    <div ref={rootRef} className="about-portrait-root" data-ui-sound="custom">
       <section className="grid-band" aria-label="Interactive portrait hero">
         <div ref={stageRef} className="grid-cell ap-stage">
           <canvas

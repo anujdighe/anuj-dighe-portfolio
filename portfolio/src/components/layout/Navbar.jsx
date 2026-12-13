@@ -54,7 +54,7 @@ export default function Navbar({
         </nav>
 
         <div className="nav-actions">
-          <button type="button" id="openResumeNav" className="nav-resume-btn" onClick={onOpenResume}>
+          <button type="button" id="openResumeNav" className="nav-resume-btn" data-ui-sound="custom" onClick={onOpenResume}>
             Resume
           </button>
           <div className="nav-center" aria-label="Sound and theme controls">
@@ -62,6 +62,7 @@ export default function Navbar({
               id="soundToggle"
               className="icon-btn"
               type="button"
+              data-ui-sound="custom"
               aria-label="Toggle Kuro sound"
               aria-pressed={String(soundEnabled)}
               title="Toggle Kuro purr sound"
@@ -73,6 +74,7 @@ export default function Navbar({
               id="themeToggle"
               className="icon-btn"
               type="button"
+              data-ui-sound="custom"
               aria-label="Switch between night and day meadow"
               title="Switch starry night / clear day"
               onClick={onToggleTheme}

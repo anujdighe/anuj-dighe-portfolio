@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { WORK_GROUPS } from '../../data/portfolioData';
-import { playFilterClick, playTileOpen } from '../../engines/audioEngine';
+import { playTileOpen } from '../../engines/audioEngine';
 import { EASE, DURATION, VIEWPORT_ONCE } from '../../theme/motion';
 import { useWorkCursor } from '../../hooks/useWorkCursor';
 import FloatingCursor from '../ui/FloatingCursor';
@@ -58,7 +58,9 @@ export default function SelectedWork({ onSelectCase, onSelectExperiment, isOverl
 
   const handleOpenItem = (item) => {
     hideCursor();
-    playTileOpen();
+    // Each tile lands on its own pentatonic note (01 → G4, 02 → A4, ...).
+    const variant = Math.max(0, (parseInt(item.index, 10) || 1) - 1) % 5;
+    playTileOpen(variant);
     if (item.id === 'frog-pond' && onSelectExperiment) {
       onSelectExperiment(item.id);
     } else {
@@ -72,6 +74,7 @@ export default function SelectedWork({ onSelectCase, onSelectExperiment, isOverl
       className={`project-card${isLastInList ? ' is-last-visible' : ''}`}
       data-category={item.category}
       data-case={item.id}
+      data-ui-sound="custom"
       tabIndex={0}
       role="button"
       aria-label={`View ${item.title}`}
@@ -148,7 +151,6 @@ export default function SelectedWork({ onSelectCase, onSelectExperiment, isOverl
                 aria-selected={String(activeFilter === f.id)}
                 onClick={() => {
                   setActiveFilter(f.id);
-                  playFilterClick();
                 }}
               >
                 {f.label}

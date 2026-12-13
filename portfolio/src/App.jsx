@@ -13,6 +13,7 @@ import ExperimentFullscreen from './components/sections/ExperimentFullscreen';
 import { mountHeroMeadow } from './engines/meadowEngine';
 import { playSheetSlide, playTileOpen } from './engines/audioEngine';
 import { useTheme } from './hooks/useTheme';
+import { useUiSounds } from './hooks/useUiSounds';
 import { useSound } from './hooks/useSound';
 import { useClipboard } from './hooks/useClipboard';
 import { useScrollProgress } from './hooks/useScrollProgress';
@@ -38,6 +39,7 @@ export default function App() {
   });
 
   useGridStarProximity();
+  useUiSounds();
 
   useEffect(() => {
     // Keep the living meadow (Kuro, grass, fireflies) asleep while the loader runs.

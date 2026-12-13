@@ -847,69 +847,169 @@ export {
 };
 
 
-export function playFilterClick() {
-  if (!soundEnabled) return;
-  const ctx = ensureAudioCtx();
-  if (!ctx) return;
-  try {
-    const t0 = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const g = ctx.createGain();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(520, t0);
-    osc.frequency.exponentialRampToValueAtTime(240, t0 + 0.022);
-    g.gain.setValueAtTime(0.055, t0);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.028);
-    osc.connect(g);
-    g.connect(ctx.destination);
-    osc.start(t0);
-    osc.stop(t0 + 0.032);
-  } catch {}
+// ---------------------------------------------------------------------------
+// Bao-style UI voice kit
+// Synthesis recipes ported from the baothiento.com sound extractor audition deck
+// (hover tick / tap click / select chime / toggle switch), bound to our shared
+// AudioContext so every interactive surface speaks with one consistent voice.
+// ---------------------------------------------------------------------------
+const BAO_PENTA = [392, 440, 523.25, 587.33, 698.46];
+let _baoWhiteNoise = null;
+let _lastHoverTickAt = 0;
+
+const baoPenta = (step) => {
+  const len = BAO_PENTA.length;
+  const oct = Math.floor(step / len);
+  return BAO_PENTA[((step % len) + len) % len] * Math.pow(2, oct);
+};
+
+const baoDetune = (freq, cents = 30) =>
+  freq * Math.pow(2, ((2 * Math.random() - 1) * cents) / 1200);
+
+function getBaoWhiteNoise(ctx) {
+  if (_baoWhiteNoise && _baoWhiteNoise.sampleRate === ctx.sampleRate) return _baoWhiteNoise;
+  const len = Math.floor(ctx.sampleRate * 1.2);
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = 2 * Math.random() - 1;
+  _baoWhiteNoise = buf;
+  return buf;
+}
+
+function baoRoute(ctx, tail, src, pan, stopAt, startFn) {
+  let node = tail;
+  if (pan !== undefined && ctx.createStereoPanner) {
+    const p = ctx.createStereoPanner();
+    p.pan.value = Math.max(-1, Math.min(1, pan));
+    node.connect(p);
+    node = p;
+  }
+  node.connect(ctx.destination);
+  startFn();
+  src.stop(stopAt);
+}
+
+function baoQ(ctx, opts) {
+  const t0 = ctx.currentTime + (opts.delay || 0);
+  const dur = opts.dur ?? 0.05;
+  const gain = opts.gain ?? 0.08;
+  const noise = getBaoWhiteNoise(ctx);
+  const src = ctx.createBufferSource();
+  src.buffer = noise;
+  const offset = Math.random() * Math.max(0, noise.duration - dur - 0.05);
+  const filt = ctx.createBiquadFilter();
+  filt.type = opts.filter || 'bandpass';
+  filt.frequency.setValueAtTime(opts.freq ?? 1200, t0);
+  if (opts.to !== undefined) {
+    filt.frequency.exponentialRampToValueAtTime(Math.max(20, opts.to), t0 + dur);
+  }
+  filt.Q.value = opts.q ?? 1;
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(1e-4, t0);
+  g.gain.exponentialRampToValueAtTime(Math.max(1e-4, gain), t0 + 0.003);
+  g.gain.exponentialRampToValueAtTime(1e-4, t0 + dur);
+  src.connect(filt);
+  filt.connect(g);
+  baoRoute(ctx, g, src, opts.pan, t0 + dur + 0.02, () => src.start(t0, offset, dur + 0.02));
+}
+
+function baoV(ctx, opts) {
+  const t0 = ctx.currentTime + (opts.delay || 0);
+  const dur = opts.dur ?? 0.12;
+  const attack = opts.attack ?? 0.004;
+  const gain = opts.gain ?? 0.1;
+  const osc = ctx.createOscillator();
+  osc.type = opts.type || 'sine';
+  osc.frequency.setValueAtTime(opts.freq, t0);
+  if (opts.to !== undefined) {
+    osc.frequency.exponentialRampToValueAtTime(Math.max(1, opts.to), t0 + dur);
+  }
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(1e-4, t0);
+  g.gain.exponentialRampToValueAtTime(Math.max(1e-4, gain), t0 + attack);
+  g.gain.exponentialRampToValueAtTime(1e-4, t0 + dur);
+  osc.connect(g);
+  let tail = g;
+  if (opts.cutoff !== undefined) {
+    const filt = ctx.createBiquadFilter();
+    filt.type = opts.filter || 'lowpass';
+    filt.frequency.value = opts.cutoff;
+    filt.Q.value = opts.q ?? 0.7;
+    g.connect(filt);
+    tail = filt;
+  }
+  baoRoute(ctx, tail, osc, opts.pan, t0 + dur + 0.02, () => osc.start(t0));
+}
+
+function baoTapBase(ctx, vol = 1) {
+  baoQ(ctx, { filter: 'lowpass', freq: 1500, dur: 0.022, gain: 0.295 * vol, q: 0.5 });
+  baoV(ctx, { freq: baoDetune(196), to: 120, dur: 0.07, gain: 0.1023 * vol, cutoff: 900 });
 }
 
 /**
- * Tactile "switch on" click played when a tile / project / case study is entered.
- * A short high-passed noise tick for the mechanical press plus a quick upward
- * chirp so it reads as something powering on rather than a generic tap.
+ * Ultra-crisp ~12ms micro tick for hovering interactive elements.
+ * Throttled so a fast pointer sweep doesn't machine-gun the channel.
  */
-export function playTileOpen() {
+export function playHoverTick() {
+  if (!soundEnabled) return;
+  const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+  if (now - _lastHoverTickAt < 32) return;
+  _lastHoverTickAt = now;
+  const ctx = ensureAudioCtx();
+  if (!ctx) return;
+  try {
+    baoQ(ctx, { freq: baoDetune(2600, 120), dur: 0.012, gain: 0.07, q: 2.2 });
+  } catch {}
+}
+
+/** Primary tactile button press (tap click). */
+export function playTapClick() {
   if (!soundEnabled) return;
   const ctx = ensureAudioCtx();
   if (!ctx) return;
   try {
-    const t0 = ctx.currentTime;
-
-    // Mechanical click transient (filtered noise)
-    const buf = getMeadowPinkNoiseBuffer(ctx);
-    const tick = ctx.createBufferSource();
-    tick.buffer = buf;
-    const hp = ctx.createBiquadFilter();
-    hp.type = 'highpass';
-    hp.frequency.setValueAtTime(1900, t0);
-    const tg = ctx.createGain();
-    tg.gain.setValueAtTime(0.038, t0);
-    tg.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.028);
-    tick.connect(hp);
-    hp.connect(tg);
-    tg.connect(ctx.destination);
-    tick.start(t0, Math.random() * 1.2, 0.032);
-
-    // Switch-on chirp rising into a soft settle
-    const osc = ctx.createOscillator();
-    const g = ctx.createGain();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(430, t0);
-    osc.frequency.exponentialRampToValueAtTime(920, t0 + 0.05);
-    osc.frequency.exponentialRampToValueAtTime(760, t0 + 0.1);
-    g.gain.setValueAtTime(0.0001, t0);
-    g.gain.linearRampToValueAtTime(0.055, t0 + 0.008);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.13);
-    osc.connect(g);
-    g.connect(ctx.destination);
-    osc.start(t0);
-    osc.stop(t0 + 0.14);
+    baoTapBase(ctx, 1);
   } catch {}
 }
+
+/** Tactile tap plus a pentatonic note indexed by item position (tile entry). */
+export function playSelectChime(variant = 0) {
+  if (!soundEnabled) return;
+  const ctx = ensureAudioCtx();
+  if (!ctx) return;
+  try {
+    baoTapBase(ctx, 0.85);
+    baoV(ctx, { freq: baoPenta(variant), dur: 0.13, gain: 0.0665, attack: 0.006, cutoff: 2200 });
+  } catch {}
+}
+
+/** Two-note mechanical switch: ascending A4→D5 for on, descending for off. */
+export function playToggleSwitch(on = true) {
+  if (!soundEnabled) return;
+  const ctx = ensureAudioCtx();
+  if (!ctx) return;
+  try {
+    baoTapBase(ctx, 0.7);
+    const f1 = on ? baoPenta(1) : baoPenta(3);
+    const f2 = on ? baoPenta(3) : baoPenta(1);
+    baoV(ctx, { freq: f1, dur: 0.06, gain: 0.057, cutoff: 2400 });
+    baoV(ctx, { freq: f2, dur: 0.14, gain: 0.0665, delay: 0.045, attack: 0.006, cutoff: 2400 });
+  } catch {}
+}
+
+/** Every generic UI click now uses the deck's tap click voice. */
+export function playFilterClick() {
+  playTapClick();
+}
+
+/**
+ * Tile entry voice: the deck's select chime. Each tile in the work grid passes
+ * its index so successive tiles land on different pentatonic notes.
+ */
+export function playTileOpen(variant = 0) {
+  playSelectChime(variant);
+}
+
 
 export function playSheetSlide(opening) {
   if (!soundEnabled) return;

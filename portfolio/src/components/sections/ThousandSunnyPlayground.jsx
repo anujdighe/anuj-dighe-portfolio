@@ -317,7 +317,6 @@ export default function ThousandSunnyPlayground() {
   };
 
   const handleDropTreat = () => {
-    playFilterClick();
     const b = simRef.current.getDeckBounds?.();
     if (!b) return;
     const t = TREAT_OPTIONS[Math.floor(Math.random() * TREAT_OPTIONS.length)];
@@ -331,7 +330,6 @@ export default function ThousandSunnyPlayground() {
   };
 
   const handleScatter = () => {
-    playFilterClick();
     simRef.current.crewEntities.forEach((c) => simRef.current.pickNewBehavior?.(c));
   };
 

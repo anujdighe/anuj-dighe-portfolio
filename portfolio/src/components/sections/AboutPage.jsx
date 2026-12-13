@@ -3,7 +3,6 @@ import { motion } from 'framer-motion';
 import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import AboutPortrait from '../about/AboutPortrait/AboutPortrait';
 import Footer from '../layout/Footer';
-import { playFilterClick } from '../../engines/audioEngine';
 
 export default function AboutPage({
   onBackHome,
@@ -33,7 +32,6 @@ export default function AboutPage({
             type="button"
             className="about-back-link"
             onClick={() => {
-              playFilterClick();
               onBackHome();
             }}
           >
@@ -70,7 +68,6 @@ export default function AboutPage({
                 type="button"
                 className="about-inline-link"
                 onClick={() => {
-                  playFilterClick();
                   onJumpExperiments();
                 }}
               >
