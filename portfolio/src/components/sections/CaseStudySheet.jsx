@@ -34,6 +34,7 @@ export default function CaseStudySheet({ activeId, onClose, onSelectCase }) {
     wasDetached: false,
     bounce: 0,
     bounceVel: 0,
+    closeEdgeX: null,
   });
 
   const [hoverDismiss, setHoverDismiss] = useState(false);
@@ -86,7 +87,10 @@ export default function CaseStudySheet({ activeId, onClose, onSelectCase }) {
     const icon = backCursorRef.current;
     if (!anchor || !orb || !icon) return;
 
-    const edgeX = sheetRef.current ? sheetRef.current.getBoundingClientRect().left : 76;
+    // While closing, keep the goo anchored to the edge where it was clicked so it
+    // retracts into the edge instead of chasing the departing sheet across the screen.
+    const liveEdgeX = sheetRef.current ? sheetRef.current.getBoundingClientRect().left : 76;
+    const edgeX = !s.active && s.closeEdgeX != null ? s.closeEdgeX : liveEdgeX;
     const tx = s.active ? Math.max(22, Math.min(edgeX - 6, s.tx)) : edgeX + 24;
     const ty = s.ty;
 
@@ -113,11 +117,10 @@ export default function CaseStudySheet({ activeId, onClose, onSelectCase }) {
     s.bounceVel = (s.bounceVel + (0 - s.bounce) * 0.24) * 0.72;
     s.bounce += s.bounceVel;
 
-    const stageVisible = visibleAmount > 0.02;
-    anchor.style.opacity = stageVisible ? '1' : '0';
+    anchor.style.opacity = Math.min(1, visibleAmount * 1.6).toFixed(3);
     anchor.style.transform = `translate3d(${(edgeX + 2).toFixed(1)}px, 0, 0)`;
 
-    orb.style.opacity = stageVisible ? '1' : '0';
+    orb.style.opacity = Math.min(1, visibleAmount * 1.9).toFixed(3);
     orb.style.transform = `translate3d(${s.orbX.toFixed(1)}px, ${s.orbY.toFixed(1)}px, 0) translate(-50%, -50%) scale(${orbScaleX.toFixed(3)}, ${orbScaleY.toFixed(3)})`;
 
     const iconOpacity = Math.max(0, Math.min(1, (pull - 10) / 18));
@@ -253,17 +256,20 @@ export default function CaseStudySheet({ activeId, onClose, onSelectCase }) {
             aria-label="Close case study"
             onClick={() => {
               setHoverDismiss(false);
-              gooStateRef.current.active = false;
-              gooStateRef.current.wasDetached = false;
-              if (gooAnchorRef.current) gooAnchorRef.current.style.opacity = '0';
-              if (gooOrbRef.current) gooOrbRef.current.style.opacity = '0';
-              if (backCursorRef.current) backCursorRef.current.style.opacity = '0';
+              const s = gooStateRef.current;
+              s.active = false;
+              s.wasDetached = false;
+              // Freeze the goo's anchor edge, then let it retract with its spring
+              // while the sheet slides out — no one-frame pop on close.
+              s.closeEdgeX = sheetRef.current ? sheetRef.current.getBoundingClientRect().left : 76;
+              if (!s.raf) s.raf = window.requestAnimationFrame(stepGooBack);
               onClose();
             }}
             onPointerEnter={(e) => {
               if (e.pointerType === 'touch' || window.innerWidth <= 960) return;
               setHoverDismiss(true);
               const s = gooStateRef.current;
+              s.closeEdgeX = null;
               const edgeX = sheetRef.current ? sheetRef.current.getBoundingClientRect().left : 68;
               if (!s.active && !s.raf) {
                 s.orbX = edgeX + 18;
