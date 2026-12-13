@@ -219,7 +219,7 @@ export const CASE_STUDIES = {
               id: 'sec-code',
               tocLabel: 'Storybook',
               heading: 'The system as a working Storybook',
-              liveEmbedUrl: `./demos/hrms.html?v=${DEMO_VERSION}`,
+              videoUrl: `./demos/hrms-storybook.mp4?v=${DEMO_VERSION}`,
               paragraphs: [
                 'The design system is not only documented in Figma. The type steps, semantic tokens, and button rules are built as working Storybook components, so the system exists in code as well as on the canvas.',
                 'Designers and engineers inspect the same component with the same tokens and states, which keeps what ships aligned with what was designed.'

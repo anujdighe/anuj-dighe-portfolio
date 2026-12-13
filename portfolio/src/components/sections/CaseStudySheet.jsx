@@ -99,6 +99,8 @@ function normalizeCaseStudy(activeId, raw) {
           caption: s.caption || s.imageAlt,
           visual: s.visual,
           liveEmbedUrl: s.liveEmbedUrl,
+          videoUrl: s.videoUrl,
+          videoPoster: s.videoPoster,
         });
       });
     } else {
@@ -113,6 +115,8 @@ function normalizeCaseStudy(activeId, raw) {
         caption: s.caption || s.imageAlt,
         visual: s.visual,
         liveEmbedUrl: s.liveEmbedUrl,
+        videoUrl: s.videoUrl,
+        videoPoster: s.videoPoster,
       }));
     }
   } else {
@@ -127,6 +131,8 @@ function normalizeCaseStudy(activeId, raw) {
         imageAlt: raw.title,
         caption: raw.title,
         liveEmbedUrl: raw.liveEmbedUrl,
+        videoUrl: raw.videoUrl,
+        videoPoster: raw.videoPoster,
       });
     }
     if (raw.decisions || raw.highlights) {
@@ -611,6 +617,25 @@ export default function CaseStudySheet({ activeId, onClose, onSelectCase }) {
                                 src={sec.liveEmbedUrl}
                                 title={sec.heading}
                                 loading="lazy"
+                              />
+                            </div>
+                          </div>
+                        )}
+
+                        {sec.videoUrl && (
+                          <div className="cs-media-full" style={{ cursor: 'default' }}>
+                            <div className="cs-media-inner">
+                              <video
+                                className="cs-live-video"
+                                src={sec.videoUrl}
+                                poster={sec.videoPoster}
+                                autoPlay
+                                muted
+                                loop
+                                playsInline
+                                controls
+                                preload="metadata"
+                                aria-label={`${sec.heading} — screen recording`}
                               />
                             </div>
                           </div>

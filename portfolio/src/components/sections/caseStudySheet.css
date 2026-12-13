@@ -512,6 +512,15 @@ html[data-theme="light"] .cs-back-cursor[data-detached="true"] {
   background: var(--cs-img-bg);
 }
 
+.cs-live-video {
+  width: 100%;
+  aspect-ratio: 1228 / 720;
+  border: none;
+  display: block;
+  background: #0a0c11;
+  object-fit: cover;
+}
+
 .cs-copy {
   max-width: 580px;
   display: flex;
