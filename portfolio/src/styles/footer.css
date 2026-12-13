@@ -210,7 +210,7 @@ html[data-theme="light"] .meadow-footer .meadow-inner-frame {
   display: block;
 }
 
-.meadow-footer #footerTerminatorCanvas {
+.meadow-footer .footer-terminator-canvas {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -403,7 +403,7 @@ html[data-theme="light"] .meadow-footer .grass-tuft {
 .meadow-footer .tuft-5 { right: 16%; width: clamp(140px, 19vw, 250px); bottom: -12px; }
 .meadow-footer .tuft-6 { right: -2%; width: clamp(135px, 18vw, 245px); }
 
-.meadow-footer #footerFireflyCanvas {
+.meadow-footer .footer-firefly-canvas {
   position: absolute;
   inset: 0;
   width: 100%;

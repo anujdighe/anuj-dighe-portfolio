@@ -15,7 +15,7 @@ function GridNode({ position }) {
   );
 }
 
-export default function Footer({ emailCopied, onCopyEmail, theme = 'dark', onToggleTheme }) {
+export default function Footer({ emailCopied, onCopyEmail, theme = 'dark', onToggleTheme, idSuffix = '' }) {
   const stageRef = useRef(null);
   const layerDayRef = useRef(null);
   const layerNightRef = useRef(null);
@@ -66,13 +66,14 @@ export default function Footer({ emailCopied, onCopyEmail, theme = 'dark', onTog
   }, [theme]);
 
   const isDark = theme === 'dark';
+  const suffix = idSuffix ? `-${idSuffix}` : '';
 
   const handleThemeToggle = (targetTheme) => {
     if (theme !== targetTheme) onToggleTheme?.();
   };
 
   return (
-    <footer className="meadow-footer" id="contact" aria-label="Site footer">
+    <footer className="meadow-footer" id={`contact${suffix}`} aria-label="Site footer">
       <div className="footer-rail">
         <GridNode position="tl" />
         <GridNode position="tr" />
@@ -87,7 +88,7 @@ export default function Footer({ emailCopied, onCopyEmail, theme = 'dark', onTog
                 onClick={(event) => {
                   event.preventDefault();
                   sigApiRef.current?.play();
-                  document.getElementById('top')?.scrollIntoView({ behavior: 'smooth' });
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
               >
                 <SignatureMark playOn="inView" replayOnHover apiRef={sigApiRef} className="footer-sig-svg" />
@@ -97,7 +98,7 @@ export default function Footer({ emailCopied, onCopyEmail, theme = 'dark', onTog
 
             <div className="footer-actions">
               <CopyEmailButton
-                id="copyEmailFooter"
+                id={`copyEmailFooter${suffix}`}
                 copied={emailCopied}
                 onClick={onCopyEmail}
                 className="btn-outline surface-btn"
@@ -157,7 +158,7 @@ export default function Footer({ emailCopied, onCopyEmail, theme = 'dark', onTog
 
       <div
         className="meadow-stage"
-        id="meadowStage"
+        id={`meadowStage${suffix}`}
         ref={stageRef}
         role="region"
         aria-label="Interactive meadow artwork"
@@ -200,7 +201,12 @@ export default function Footer({ emailCopied, onCopyEmail, theme = 'dark', onTog
           </div>
         </div>
 
-        <canvas id="footerTerminatorCanvas" ref={termCanvasRef} aria-hidden="true" />
+        <canvas
+          id={`footerTerminatorCanvas${suffix}`}
+          className="footer-terminator-canvas"
+          ref={termCanvasRef}
+          aria-hidden="true"
+        />
 
         <div className="celestial-orbit-stage">
           <button
@@ -237,7 +243,12 @@ export default function Footer({ emailCopied, onCopyEmail, theme = 'dark', onTog
           <img className="grass-tuft tuft-6" src="./assets/grass_tall_right.webp" alt="" draggable="false" />
         </div>
 
-        <canvas id="footerFireflyCanvas" ref={fireflyCanvasRef} aria-hidden="true" />
+        <canvas
+          id={`footerFireflyCanvas${suffix}`}
+          className="footer-firefly-canvas"
+          ref={fireflyCanvasRef}
+          aria-hidden="true"
+        />
 
         <img
           ref={spriteRef}

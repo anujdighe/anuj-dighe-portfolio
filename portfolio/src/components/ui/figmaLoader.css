@@ -1,0 +1,471 @@
+/* ==========================================================================
+   FIGMA PORTFOLIO LOADER OVERLAY (0.5x monochrome layout + AI sequential draw)
+   Adapts cleanly to Light/Dark global theme tokens
+   ========================================================================== */
+
+.ld {
+  --figma-canvas: #1e1e1e;
+  --figma-dot: rgba(255, 255, 255, 0.1);
+  --figma-blue: #0d99ff;
+  --figma-blue-hover: #0c8ce9;
+  --figma-blue-press: #0a7acc;
+  --figma-blue-tint: rgba(13, 153, 255, 0.055);
+  --figma-purple: #8b5cf6;
+  --figma-chrome-bg: #2c2c2c;
+  --figma-chrome-border: rgba(255, 255, 255, 0.11);
+  --figma-label: #9e9e9e;
+  --wf-stroke: rgba(243, 239, 232, 0.22);
+  --wf-stroke-strong: rgba(243, 239, 232, 0.34);
+  --wf-fill: rgba(243, 239, 232, 0.05);
+  --wf-fill-strong: rgba(243, 239, 232, 0.11);
+  --wf-fill-soft: rgba(243, 239, 232, 0.075);
+  --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: block;
+  background:
+    var(--figma-canvas)
+    radial-gradient(circle, var(--figma-dot) 1px, transparent 1.3px) 0 0 / 22px 22px;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  cursor: none;
+  transition: opacity 0.56s var(--ease-smooth-out), visibility 0.56s;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html[data-theme="light"] .ld {
+  --figma-canvas: #e5e5e5;
+  --figma-dot: rgba(33, 36, 41, 0.13);
+  --figma-chrome-bg: #ffffff;
+  --figma-chrome-border: rgba(0, 0, 0, 0.1);
+  --figma-label: #6f737d;
+  --wf-stroke: rgba(20, 23, 29, 0.22);
+  --wf-stroke-strong: rgba(20, 23, 29, 0.36);
+  --wf-fill: rgba(20, 23, 29, 0.045);
+  --wf-fill-strong: rgba(20, 23, 29, 0.105);
+  --wf-fill-soft: rgba(20, 23, 29, 0.07);
+}
+
+.ld.out {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  cursor: default;
+}
+
+.ld.is-disintegrating {
+  background: transparent !important;
+  pointer-events: none;
+  cursor: default;
+}
+
+.ld.is-disintegrating .ld__topbar,
+.ld.is-disintegrating .ld__f,
+.ld.is-disintegrating .ld__cur,
+.ld.is-disintegrating .ld__skip-cursor,
+.ld.is-disintegrating .ld__touch-skip {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  transition: none !important;
+}
+
+.ld__px-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 30;
+  pointer-events: none;
+  display: block;
+}
+
+/* Minimal Figma Top-Right Chrome (Avatars + Play + Tactile Publish Button) */
+.ld__topbar {
+  position: fixed;
+  top: 16px;
+  right: 18px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 6px 5px 10px;
+  border-radius: 10px;
+  background: var(--figma-chrome-bg);
+  border: 1px solid var(--figma-chrome-border);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  transition: opacity 0.28s var(--ease-smooth-out), transform 0.28s var(--ease-smooth-out);
+  pointer-events: none;
+}
+
+.ld.clean .ld__topbar {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
+.ld__avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 10.5px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  letter-spacing: -0.02em;
+}
+
+.ld__avatar--ai {
+  background: var(--figma-purple);
+  color: #ffffff;
+  margin-left: -4px;
+  box-shadow: 0 0 0 2px var(--figma-chrome-bg);
+}
+
+.ld__play {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  color: var(--figma-label);
+}
+
+.ld__publish {
+  position: relative;
+  height: 28px;
+  padding: 0 13px;
+  border-radius: var(--nd-btn-radius, 8px);
+  border: 1px solid var(--nd-btn-primary-border);
+  background: var(--nd-btn-primary-bg);
+  color: var(--nd-btn-primary-ink);
+  box-shadow: var(--nd-btn-primary-shadow);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition:
+    background-color 120ms ease-out,
+    border-color 120ms ease-out,
+    color 120ms ease-out,
+    transform 120ms ease-out,
+    box-shadow 120ms ease-out;
+}
+
+.ld__publish.is-hover {
+  background: var(--nd-btn-primary-bg-hover);
+  transform: translateY(-0.5px);
+}
+
+.ld__publish.is-pressed {
+  box-shadow: var(--nd-btn-primary-shadow-active);
+  transform: translateY(0.5px) scale(0.97);
+}
+
+.ld__publish.is-published {
+  background: var(--nd-btn-primary-bg);
+  color: var(--nd-btn-primary-ink);
+  border-color: var(--nd-btn-primary-border);
+}
+
+.ld__publish-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #22c55e;
+  box-shadow: 0 0 8px rgba(34, 197, 94, 0.7);
+  flex-shrink: 0;
+}
+
+/* Main Figma Frame drawn on Canvas */
+.ld__f {
+  position: absolute;
+  box-shadow: inset 0 0 0 1px var(--figma-blue);
+  background: var(--figma-blue-tint);
+  will-change: left, top, width, height;
+  pointer-events: none;
+}
+
+.ld__f.fill {
+  background: var(--bg);
+  transition: background 0.36s var(--ease-smooth-out);
+}
+
+.ld__f.full {
+  box-shadow: inset 0 0 0 1px rgba(13, 153, 255, 0);
+  transition: box-shadow 0.28s ease;
+}
+
+.ld__fn {
+  position: absolute;
+  left: 0;
+  bottom: 100%;
+  margin-bottom: 6px;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--figma-label);
+  white-space: nowrap;
+}
+
+.ld__h {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  background: #ffffff;
+  box-shadow: 0 0 0 1px var(--figma-blue);
+  margin: -3.5px;
+}
+
+.ld__h:nth-of-type(1) { left: 0; top: 0; }
+.ld__h:nth-of-type(2) { left: 100%; top: 0; }
+.ld__h:nth-of-type(3) { left: 0; top: 100%; }
+.ld__h:nth-of-type(4) { left: 100%; top: 100%; }
+
+.ld__dim {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  margin-top: 9px;
+  transform: translateX(-50%);
+  background: var(--figma-blue);
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  padding: 4px 7px;
+  border-radius: 3px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.ld__ui {
+  transition: opacity 0.28s var(--ease-smooth-out);
+}
+
+.ld.clean .ld__ui {
+  opacity: 0;
+}
+
+/* Monochrome 1:1 Layout SVG Stage (Zero Accents, Pure Architectural Structure) */
+.ld__wf {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 0.3s var(--ease-smooth-out), filter 0.3s var(--ease-smooth-out);
+}
+
+.ld.clean .ld__wf {
+  opacity: 0;
+  filter: blur(2px);
+}
+
+.ld__wf svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.wf-rail {
+  stroke: var(--wf-stroke);
+  stroke-width: 1;
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+
+.wf-star {
+  fill: var(--wf-stroke-strong);
+}
+
+.wf-box {
+  fill: var(--wf-fill);
+  stroke: var(--wf-stroke);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.wf-box-strong {
+  fill: var(--wf-fill-soft);
+  stroke: var(--wf-stroke-strong);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.wf-block {
+  fill: var(--wf-fill-strong);
+}
+
+.wf-block-muted {
+  fill: var(--wf-fill-soft);
+}
+
+/* Navbar Signature Logo inside Frame (FLIPs seamlessly to Navbar Brand) */
+.ld__t {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 2px;
+  opacity: 0;
+  display: block;
+  z-index: 3;
+}
+
+.ld__t.on {
+  opacity: 1;
+  box-shadow: 0 0 0 1px var(--figma-blue);
+}
+
+.ld.clean .ld__t {
+  box-shadow: none;
+}
+
+.ld__sig-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  color: var(--ink);
+  transform-origin: 0 50%;
+  will-change: transform;
+}
+
+.ld__sig-svg path {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Collaborative Figma Arrow Cursors */
+.ld__cur {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 25;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.22s var(--ease-smooth-out);
+  will-change: transform;
+  margin: -3px 0 0 -3px;
+}
+
+.ld__cur.on {
+  opacity: 1;
+}
+
+.ld__cur-tag {
+  position: absolute;
+  left: 16px;
+  top: 17px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  border-top-left-radius: 2px;
+  background: var(--ink);
+  color: var(--bg);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+}
+
+.ld__cur--ai .ld__cur-tag {
+  background: var(--figma-purple);
+  color: #ffffff;
+}
+
+/* Real User's Floating Cursor Skip Button (matches site Back/View pill craft) */
+.ld__skip-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 50;
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 11px 0 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(23, 27, 36, 0.92);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #f3efe8;
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 8px 24px rgba(0, 0, 0, 0.44);
+  opacity: 0;
+  transform: translate3d(-999px, -999px, 0) translate(-50%, -50%) scale(0.9);
+  transition: opacity 160ms var(--ease-smooth-out);
+  will-change: transform, opacity;
+}
+
+html[data-theme="light"] .ld__skip-cursor {
+  border-color: rgba(20, 23, 29, 0.22);
+  background: rgba(251, 250, 246, 0.94);
+  color: #14171d;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 8px 20px rgba(20, 23, 29, 0.16);
+}
+
+.ld__skip-cursor.is-visible {
+  opacity: 1;
+}
+
+.ld.clean .ld__skip-cursor {
+  opacity: 0;
+}
+
+/* Mobile fallback touch Skip pill */
+.ld__touch-skip {
+  display: none;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .ld {
+    cursor: pointer;
+  }
+  .ld__skip-cursor {
+    display: none;
+  }
+  .ld__touch-skip {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    z-index: 40;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 999px;
+    border: 1px solid var(--figma-chrome-border);
+    background: var(--figma-chrome-bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 11.5px;
+    font-weight: 500;
+  }
+  .ld.clean .ld__touch-skip {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ld {
+    display: none !important;
+  }
+}

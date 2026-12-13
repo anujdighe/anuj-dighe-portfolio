@@ -1,7 +1,8 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig } from 'framer-motion';
 import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
+import FigmaLoader from './components/ui/FigmaLoader';
 import HeroMeadow from './components/sections/HeroMeadow';
 import SelectedWork from './components/sections/SelectedWork';
 import TechStack from './components/sections/TechStack';
@@ -20,8 +21,10 @@ import { useGridStarProximity } from './hooks/useGridStarProximity';
 export default function App() {
   const meadowRef = useRef(null);
   const [activeView, setActiveView] = useState(() => (window.location.hash === '#about' ? 'about' : 'home'));
+  const [loaderDone, setLoaderDone] = useState(() => window.location.hash === '#about');
   const [activeCaseId, setActiveCaseId] = useState(null);
   const [activeExperimentId, setActiveExperimentId] = useState(null);
+  const handleLoaderComplete = useCallback(() => setLoaderDone(true), []);
 
   const { theme, toggleTheme } = useTheme(meadowRef);
   const { soundEnabled, toggleSound } = useSound(meadowRef);
@@ -71,10 +74,11 @@ export default function App() {
     });
   };
 
-  const isOverlayOpen = Boolean(activeCaseId || activeExperimentId || activeView === 'about');
+  const isOverlayOpen = Boolean(activeCaseId || activeExperimentId || activeView === 'about' || !loaderDone);
 
   return (
     <MotionConfig reducedMotion="user">
+      <FigmaLoader enabled={!loaderDone} onComplete={handleLoaderComplete} />
       <div className="scroll-progress" style={{ transform: `scaleX(${scrollProgress})` }} aria-hidden="true" />
 
       <Navbar
@@ -114,6 +118,10 @@ export default function App() {
             key="about-page"
             onBackHome={() => handleNavigate('home')}
             onJumpExperiments={handleJumpExperiments}
+            emailCopied={emailCopied}
+            onCopyEmail={handleCopyEmail}
+            theme={theme}
+            onToggleTheme={toggleTheme}
           />
         )}
       </AnimatePresence>

@@ -12,7 +12,7 @@ import React, { useEffect, useRef } from 'react';
  * apiRef: receives { play } so parent click handlers can replay the animation.
  */
 
-const SIGNATURE_PATHS = [
+export const SIGNATURE_PATHS = [
   {
     w: 15,
     d: 'M 76 340 C 146 234, 222 126, 294 34 C 298 29, 302 31, 300 38 C 272 140, 240 250, 216 364 C 214 372, 210 370, 208 358 C 194 282, 122 246, 34 238 C 26 237, 27 232, 36 229 C 140 202, 250 182, 364 168',
