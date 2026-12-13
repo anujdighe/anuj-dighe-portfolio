@@ -28,30 +28,6 @@ export default function Navbar({
           <SignatureMark playOn="mount" replayOnHover className="brand-sig" />
         </a>
 
-        <div className="nav-center">
-          <button
-            id="soundToggle"
-            className="icon-btn"
-            type="button"
-            aria-label="Toggle Kuro sound"
-            aria-pressed={String(soundEnabled)}
-            title="Toggle Kuro purr sound"
-            onClick={onToggleSound}
-          >
-            {soundEnabled ? <Volume2 className="lucide" aria-hidden="true" /> : <VolumeX className="lucide" aria-hidden="true" />}
-          </button>
-          <button
-            id="themeToggle"
-            className="icon-btn"
-            type="button"
-            aria-label="Switch between night and day meadow"
-            title="Switch starry night / clear day"
-            onClick={onToggleTheme}
-          >
-            {theme === 'dark' ? <Sun className="lucide" aria-hidden="true" /> : <Moon className="lucide" aria-hidden="true" />}
-          </button>
-        </div>
-
         <nav className="nav-links" aria-label="Primary">
           <a
             href="#work"
@@ -75,10 +51,36 @@ export default function Navbar({
           >
             About
           </a>
+        </nav>
+
+        <div className="nav-actions">
           <button type="button" id="openResumeNav" className="nav-resume-btn" onClick={onOpenResume}>
             Resume
           </button>
-        </nav>
+          <div className="nav-center" aria-label="Sound and theme controls">
+            <button
+              id="soundToggle"
+              className="icon-btn"
+              type="button"
+              aria-label="Toggle Kuro sound"
+              aria-pressed={String(soundEnabled)}
+              title="Toggle Kuro purr sound"
+              onClick={onToggleSound}
+            >
+              {soundEnabled ? <Volume2 className="lucide" aria-hidden="true" /> : <VolumeX className="lucide" aria-hidden="true" />}
+            </button>
+            <button
+              id="themeToggle"
+              className="icon-btn"
+              type="button"
+              aria-label="Switch between night and day meadow"
+              title="Switch starry night / clear day"
+              onClick={onToggleTheme}
+            >
+              {theme === 'dark' ? <Sun className="lucide" aria-hidden="true" /> : <Moon className="lucide" aria-hidden="true" />}
+            </button>
+          </div>
+        </div>
       </div>
     </header>
   );

@@ -1,0 +1,221 @@
+/* Scoped styles for AboutPortrait — mapped onto portfolio tokens.css */
+.about-portrait-root {
+  --ap-specular: rgba(255, 255, 255, 0.07);
+}
+
+html[data-theme="light"] .about-portrait-root {
+  --ap-specular: rgba(255, 255, 255, 0.92);
+}
+
+/* Frameless full-cell interactive portrait stage (uses portfolio --bg directly) */
+.ap-stage {
+  position: relative;
+  height: clamp(500px, 66vh, 620px);
+  background:
+    radial-gradient(
+      56% 54% at 50% 48%,
+      color-mix(in srgb, var(--accent) 4.2%, transparent),
+      transparent 74%
+    ),
+    var(--bg);
+  overflow: visible;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  cursor: default;
+}
+
+html[data-theme="light"] .about-portrait-root .ap-stage {
+  background: var(--bg);
+}
+
+.ap-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Dedicated controls grid cell below portrait */
+.ap-controls-band {
+  padding: 16px 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: var(--bg);
+}
+
+.ap-row-primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  width: 100%;
+}
+
+/* Smooth inline accordion second row */
+.ap-row-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  width: 100%;
+  margin-top: 0;
+  transition:
+    grid-template-rows 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms ease,
+    margin-top 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ap-row-collapse.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  margin-top: 8px;
+}
+
+.ap-row-collapse-inner {
+  overflow: hidden;
+}
+
+.ap-row-secondary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+/* Secondary portfolio-style mood buttons */
+.ap-mood-btn {
+  appearance: none;
+  height: 31px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--bg-subtle);
+  color: var(--ink-secondary);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  box-shadow: inset 0 1px 0 var(--ap-specular);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition:
+    border-color 140ms ease,
+    color 140ms ease,
+    transform 90ms ease;
+}
+
+.ap-mood-btn:hover {
+  background: var(--surface-hover);
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+.ap-mood-btn:active {
+  transform: scale(0.97);
+}
+
+.ap-mood-btn:focus-visible {
+  outline: 1.5px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.ap-more-toggle {
+  padding: 0 11px;
+}
+
+.ap-more-toggle .ap-chev {
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  opacity: 0.72;
+}
+
+.ap-more-toggle.is-open .ap-chev {
+  transform: rotate(180deg);
+}
+
+.ap-mood-btn.is-selected,
+.ap-more-toggle.has-active {
+  background: var(--nd-btn-primary-bg);
+  border-color: var(--nd-btn-primary-border);
+  color: var(--nd-btn-primary-ink);
+  box-shadow: var(--nd-btn-primary-shadow);
+}
+
+.ap-mood-btn.is-selected:hover,
+.ap-more-toggle.has-active:hover {
+  background: var(--nd-btn-primary-bg-hover);
+  border-color: var(--nd-btn-primary-border);
+  color: var(--nd-btn-primary-ink);
+}
+
+.ap-mood-btn.is-selected:active,
+.ap-more-toggle.has-active:active {
+  box-shadow: var(--nd-btn-primary-shadow-active);
+}
+
+.ap-divider {
+  width: 1px;
+  height: 16px;
+  background: var(--line);
+  margin: 0 4px;
+  flex-shrink: 0;
+}
+
+.ap-icon-btn {
+  appearance: none;
+  width: 31px;
+  height: 31px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--bg-subtle);
+  color: var(--ink-secondary);
+  box-shadow: inset 0 1px 0 var(--ap-specular);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition:
+    border-color 140ms ease,
+    color 140ms ease,
+    transform 90ms ease;
+}
+
+.ap-icon-btn:hover {
+  background: var(--surface-hover);
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+.ap-icon-btn:active {
+  transform: scale(0.95);
+}
+
+@media (max-width: 720px) {
+  .ap-stage {
+    height: 460px;
+  }
+  .ap-controls-band {
+    padding: 14px 16px;
+  }
+  .ap-mood-btn {
+    padding: 0 10px;
+    font-size: 11.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ap-row-collapse {
+    transition: none;
+  }
+}

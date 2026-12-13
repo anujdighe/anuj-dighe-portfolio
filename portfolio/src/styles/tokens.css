@@ -11,8 +11,8 @@
   --ink-muted: #666b78;
 
   /* Borders & Hairline Grid */
-  --line: rgba(243, 239, 232, 0.085);
-  --line-strong: rgba(243, 239, 232, 0.20);
+  --line: rgba(243, 239, 232, 0.135);
+  --line-strong: rgba(243, 239, 232, 0.24);
   --node: rgba(243, 239, 232, 0.32);
   --surface-hover: rgba(243, 239, 232, 0.028);
 
@@ -68,8 +68,8 @@ html[data-theme="light"] {
   --ink: #14171d;
   --ink-secondary: #515662;
   --ink-muted: #828794;
-  --line: rgba(20, 23, 29, 0.095);
-  --line-strong: rgba(20, 23, 29, 0.22);
+  --line: rgba(20, 23, 29, 0.125);
+  --line-strong: rgba(20, 23, 29, 0.24);
   --node: rgba(20, 23, 29, 0.30);
   --accent: #8e5f25;
   --surface-hover: rgba(20, 23, 29, 0.025);

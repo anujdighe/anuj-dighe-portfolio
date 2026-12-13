@@ -131,66 +131,85 @@ export const CASE_STUDIES = {
   },
         'hrms-ds': {
           editorial: true,
+          company: 'SociolinQ Technologies',
+          tagline: 'B2B HRMS design system',
+          displayTitle: 'SociolinQ Design System',
           kicker: 'SociolinQ · 2025–2026',
           title: 'Building a shared design system for a B2B HRMS',
-          lead: 'Every screen looked different because no one had written down the rules. I audited the product and wrote them.',
-          meta: [
-            { label: 'Role', value: 'Product Designer' },
-            { label: 'Scope', value: 'UI audit, type scale, color tokens, components, documentation, design-to-code alignment' },
-            { label: 'Tools', value: 'Figma, Storybook, Claude Code, Figma MCP' },
-            { label: 'Product Status', value: 'Unreleased B2B HRMS' }
+          domainUrl: 'https://www.sociolinq.com/',
+          domainLabel: 'sociolinq.com',
+          metaPills: [
+            { label: 'Role', pills: ['Product designer'] },
+            { label: 'Year', pills: ['2025–26'] },
+            { label: 'Project type', pills: ['Design system', 'UI audit', 'Design engineering'] },
+            { label: 'Tools', pills: ['Figma', 'Storybook', 'Claude Code', 'Figma MCP'] }
           ],
           sections: [
             {
-              heading: 'Problem',
+              id: 'sec-intro',
+              tocLabel: 'Intro',
+              heading: 'Building a shared design system for a B2B HRMS',
               paragraphs: [
-                'Several designers had worked on the HRMS across payroll, attendance, shifts and employee profiles, each for a short period, and there was no shared design system. Similar elements used different typography, colors, spacing and corner radii, so no two screens felt alike. Developers built from whatever values each design gave them, which made consistency hard to maintain.'
+                'Several designers had worked across payroll, attendance, shifts, and employee profiles, each for a short stint, without a shared system.',
+                'Similar elements carried different type sizes, colors, spacing, and corner radii. I audited the screens and codebase, then consolidated the rules into one shared foundation.'
               ]
             },
             {
-              heading: 'My approach',
-              paragraphs: [
-                'I started by auditing the existing screens and the codebase. I consolidated recurring patterns into shared foundations, usage-based color tokens and standardized component rules, and documented them in Figma with supporting guidance for designers and developers.'
-              ]
-            },
-            {
+              id: 'sec-type',
+              tocLabel: 'Type scale',
               heading: 'One scale instead of scattered sizes',
-              paragraphs: [
-                'I collected the font sizes used across the screens and mapped where the hierarchy broke down. I used a Major Third ratio (1.25) as a starting point, then chose practical whole-number sizes and moved each existing size to its nearest step. I kept type separate from the 4px spacing grid, so every font size didn’t have to be forced onto the grid.'
-              ],
               image: './assets/cs_sociolinq_type.webp',
-              imageAlt: 'SociolinQ HRMS typography scale consolidation from 18+ scattered sizes to 6 steps'
+              imageAlt: 'SociolinQ HRMS typography scale consolidation from 18+ scattered sizes to 6 steps',
+              caption: 'Typography scale consolidated from 18+ scattered sizes to 6 practical steps',
+              paragraphs: [
+                'I mapped every font size across the product to see where hierarchy broke down. Starting from a Major Third ratio (1.25), I picked practical whole-number steps and moved each legacy size to its nearest match.',
+                'Type stayed decoupled from the 4px spacing grid, keeping reading rhythm clean without forcing sizes onto rigid increments.'
+              ]
             },
             {
+              id: 'sec-tokens',
+              tocLabel: 'Color tokens',
               heading: 'Colors named by meaning',
-              paragraphs: [
-                'I audited the colors in the codebase, looking at how often each was used and what it was for. Where similar colors served the same role, I consolidated the duplicates and kept the distinctions that carried meaning. The result is foundational colors and semantic tokens for actions, surfaces, borders, text and component states, so a color is chosen by its role.'
-              ],
               image: './assets/cs_sociolinq_colors.webp',
-              imageAlt: 'SociolinQ HRMS semantic color token consolidation from 49 colors to 32 tokens'
+              imageAlt: 'SociolinQ HRMS semantic color token consolidation from 49 colors to 32 tokens',
+              caption: '49 raw codebase colors consolidated into 32 semantic tokens',
+              paragraphs: [
+                'I audited every color in the codebase by frequency and intent, merging duplicates while keeping distinctions that carried real state.',
+                'Foundational palettes now feed 32 semantic tokens across actions, surfaces, borders, text, and states—so color is chosen by role, never guesswork.'
+              ]
             },
             {
+              id: 'sec-buttons',
+              tocLabel: 'Buttons',
               heading: 'Buttons that follow one rule',
-              paragraphs: [
-                'Buttons had different padding and corner radii across screens. I standardized the recurring properties, including spacing and sizing on a 4px grid, and documented how to apply them. Designers and developers now share one reference instead of interpreting each screen on their own.'
-              ],
               image: './assets/cs_sociolinq_buttons.webp',
-              imageAlt: 'SociolinQ HRMS standardized button sizing, padding, and corner radius rules'
-            },
-            {
-              heading: 'A system that lives in code too',
+              imageAlt: 'SociolinQ HRMS standardized button sizing, padding, and corner radius rules',
+              caption: 'Standardized button sizing, padding, and corner radius rules',
               paragraphs: [
-                'I built the Figma design library and documented the rules behind it. I used Claude Code and Figma MCP to support the audit and keep the library aligned with an internal Storybook reference, so components can be inspected in the codebase as well as in Figma.'
-              ],
-              image: './assets/cs_sociolinq_code.webp',
-              imageAlt: 'SociolinQ HRMS Storybook and Figma design library alignment'
+                'Buttons previously drifted in height, padding, and corner radius from screen to screen.',
+                'Standardizing sizing and spacing on a 4px grid gave designers and engineers one shared reference instead of per-screen interpretation.'
+              ]
             },
             {
+              id: 'sec-code',
+              tocLabel: 'Living in code',
+              heading: 'A system that lives in code too',
+              image: './assets/cs_sociolinq_code.webp',
+              imageAlt: 'SociolinQ HRMS Storybook and Figma design library alignment',
+              caption: 'Figma library aligned with internal Storybook via Claude Code and Figma MCP',
+              paragraphs: [
+                'Beyond Figma documentation, I used Claude Code and Figma MCP to audit parity and align the library with an internal Storybook reference.',
+                'Components can be inspected identically in both Figma and code, removing translation drift at handoff.'
+              ]
+            },
+            {
+              id: 'sec-impact',
+              tocLabel: 'Impact',
               heading: 'What changed',
               paragraphs: [
-                'New screens were built from shared tokens and components instead of one-off values, and developers worked from documented rules instead of reading values off each design. Handoff became cleaner as a result. The designer who may take over after me can continue to work from the system.',
-                'The audit consolidated 18+ font sizes into 6 steps, and 49 text, status, background and stroke colors into 32 semantic tokens, and standardized the components.',
-                'The product has not launched, so wider adoption, usability and business impact were not measured, and screens built before the system still carry legacy inconsistencies. But the system outlived the designer who built it — the next designer kept working from it, which is the outcome I care about most.'
+                'The audit consolidated 18+ font sizes into 6 steps, narrowed 49 scattered colors into 32 semantic tokens, and unified core interactive components.',
+                'New screens were built directly from shared tokens and documented rules, making developer handoff faster and noticeably cleaner.',
+                "The product remains unreleased, so wider adoption wasn't measured and older screens still carry legacy quirks. What mattered most is that the system outlived my stint—the next designer kept building with it."
               ]
             }
           ],
@@ -198,9 +217,7 @@ export const CASE_STUDIES = {
             id: 'payroll',
             title: 'Payroll for an enterprise HR platform',
             subtitle: 'Designing the interface for a system where one wrong number is a legal problem'
-          },
-          linkText: 'View Original on Framer',
-          linkHref: 'https://anujdighe.framer.website/sociolinq_design_system_casestudy'
+          }
         },
         'payroll': {
           editorial: true,

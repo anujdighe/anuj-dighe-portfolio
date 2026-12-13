@@ -284,6 +284,19 @@ function playNightfallSound() {
         }
       }
 
+      function withAudioReady(fn) {
+        if (!soundEnabled) return;
+        const ctx = ensureAudioCtx();
+        if (!ctx) return;
+        if (ctx.state === 'suspended') {
+          ctx.resume().then(() => {
+            if (soundEnabled) fn(ctx);
+          }).catch(() => {});
+          return;
+        }
+        fn(ctx);
+      }
+
       function unlockAudioOnGesture() {
         if (!soundEnabled) return;
         if (!audioCtx || audioCtx.state !== 'running') {
@@ -521,9 +534,7 @@ function playNightfallSound() {
 
       // Distinct whimsical spinning dizzy sound (spiraling vertigo warble + soft spin whoosh)
       function playDizzyWarble() {
-        if (!soundEnabled) return;
-        const ctx = ensureAudioCtx();
-        if (!ctx) return;
+        withAudioReady((ctx) => {
         try {
           const t0 = ctx.currentTime;
           const dur = 1.45;
@@ -600,6 +611,7 @@ function playNightfallSound() {
           lfo.stop(tEnd);
           noise.stop(tEnd);
         } catch (e) {}
+        });
       }
 
       // Subtle celestial shimmer when a shooting star streaks across the night sky
@@ -900,4 +912,114 @@ export function playCopyChime() {
       osc.stop(t0 + i * 0.055 + 0.24);
     });
   } catch {}
+}
+
+/**
+ * Crisp, pitch-stepped tactile UI click for the About portrait expression & action buttons.
+ */
+export function playPortraitClick(idx = 0) {
+  withAudioReady((ctx) => {
+    try {
+      const t0 = ctx.currentTime;
+      const freqs = [560, 620, 680, 740, 600, 650, 710, 540, 790, 580, 520, 490];
+      const f = freqs[Math.abs(idx | 0) % freqs.length];
+      const { input: master } = createSafeCueBus(ctx, 0.20);
+
+      // Warm resonant tactile body
+      const osc = ctx.createOscillator();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(f, t0);
+      osc.frequency.exponentialRampToValueAtTime(f * 0.52, t0 + 0.044);
+
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(f * 1.35, t0);
+      bp.Q.setValueAtTime(1.5, t0);
+
+      const bodyGain = ctx.createGain();
+      bodyGain.gain.setValueAtTime(0.0001, t0);
+      bodyGain.gain.linearRampToValueAtTime(0.24, t0 + 0.004);
+      bodyGain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.052);
+
+      osc.connect(bp);
+      bp.connect(bodyGain);
+      bodyGain.connect(master);
+      osc.start(t0);
+      osc.stop(t0 + 0.058);
+
+      // Crisp upper-harmonic click transient
+      const tick = ctx.createOscillator();
+      tick.type = 'sine';
+      tick.frequency.setValueAtTime(f * 2.8, t0);
+      tick.frequency.exponentialRampToValueAtTime(f * 1.2, t0 + 0.016);
+
+      const tickGain = ctx.createGain();
+      tickGain.gain.setValueAtTime(0.0001, t0);
+      tickGain.gain.linearRampToValueAtTime(0.11, t0 + 0.002);
+      tickGain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.020);
+
+      tick.connect(tickGain);
+      tickGain.connect(master);
+      tick.start(t0);
+      tick.stop(t0 + 0.024);
+    } catch {}
+  });
+}
+
+/**
+ * Tactile dot-matrix scatter burst sound for clicking on the About portrait.
+ */
+export function playPortraitBurst() {
+  withAudioReady((ctx) => {
+    try {
+      const t0 = ctx.currentTime;
+      const pitch = 0.94 + Math.random() * 0.14;
+      const { input: master } = createSafeCueBus(ctx, 0.22);
+
+      // 1. Soft low-mid impact thump
+      const thump = ctx.createOscillator();
+      thump.type = 'sine';
+      thump.frequency.setValueAtTime(175 * pitch, t0);
+      thump.frequency.exponentialRampToValueAtTime(48 * pitch, t0 + 0.095);
+      const thumpGain = ctx.createGain();
+      thumpGain.gain.setValueAtTime(0.0001, t0);
+      thumpGain.gain.linearRampToValueAtTime(0.28, t0 + 0.006);
+      thumpGain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.11);
+      thump.connect(thumpGain);
+      thumpGain.connect(master);
+      thump.start(t0);
+      thump.stop(t0 + 0.12);
+
+      // 2. Airy pink-noise particle dispersion puff
+      const air = ctx.createBufferSource();
+      air.buffer = getMeadowPinkNoiseBuffer(ctx);
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(1450 * pitch, t0);
+      bp.frequency.exponentialRampToValueAtTime(340 * pitch, t0 + 0.18);
+      bp.Q.setValueAtTime(1.15, t0);
+      const airGain = ctx.createGain();
+      airGain.gain.setValueAtTime(0.0001, t0);
+      airGain.gain.linearRampToValueAtTime(0.22, t0 + 0.012);
+      airGain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.19);
+      air.connect(bp);
+      bp.connect(airGain);
+      airGain.connect(master);
+      air.start(t0, Math.random() * 0.8, 0.21);
+
+      // 3. Crisp halftone stipple sparkle snap
+      const snap = ctx.createOscillator();
+      snap.type = 'triangle';
+      snap.frequency.setValueAtTime(1760 * pitch, t0);
+      snap.frequency.exponentialRampToValueAtTime(720 * pitch, t0 + 0.032);
+      const snapGain = ctx.createGain();
+      snapGain.gain.setValueAtTime(0.0001, t0);
+      snapGain.gain.linearRampToValueAtTime(0.085, t0 + 0.003);
+      snapGain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.036);
+      snap.connect(snapGain);
+      snapGain.connect(master);
+      snap.start(t0);
+      snap.stop(t0 + 0.042);
+    } catch {}
+  });
 }
