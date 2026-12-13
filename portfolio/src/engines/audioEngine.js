@@ -867,6 +867,50 @@ export function playFilterClick() {
   } catch {}
 }
 
+/**
+ * Tactile "switch on" click played when a tile / project / case study is entered.
+ * A short high-passed noise tick for the mechanical press plus a quick upward
+ * chirp so it reads as something powering on rather than a generic tap.
+ */
+export function playTileOpen() {
+  if (!soundEnabled) return;
+  const ctx = ensureAudioCtx();
+  if (!ctx) return;
+  try {
+    const t0 = ctx.currentTime;
+
+    // Mechanical click transient (filtered noise)
+    const buf = getMeadowPinkNoiseBuffer(ctx);
+    const tick = ctx.createBufferSource();
+    tick.buffer = buf;
+    const hp = ctx.createBiquadFilter();
+    hp.type = 'highpass';
+    hp.frequency.setValueAtTime(1900, t0);
+    const tg = ctx.createGain();
+    tg.gain.setValueAtTime(0.038, t0);
+    tg.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.028);
+    tick.connect(hp);
+    hp.connect(tg);
+    tg.connect(ctx.destination);
+    tick.start(t0, Math.random() * 1.2, 0.032);
+
+    // Switch-on chirp rising into a soft settle
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(430, t0);
+    osc.frequency.exponentialRampToValueAtTime(920, t0 + 0.05);
+    osc.frequency.exponentialRampToValueAtTime(760, t0 + 0.1);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.linearRampToValueAtTime(0.055, t0 + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.13);
+    osc.connect(g);
+    g.connect(ctx.destination);
+    osc.start(t0);
+    osc.stop(t0 + 0.14);
+  } catch {}
+}
+
 export function playSheetSlide(opening) {
   if (!soundEnabled) return;
   const ctx = ensureAudioCtx();

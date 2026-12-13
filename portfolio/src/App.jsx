@@ -11,7 +11,7 @@ import AboutPage from './components/sections/AboutPage';
 import CaseStudySheet from './components/sections/CaseStudySheet';
 import ExperimentFullscreen from './components/sections/ExperimentFullscreen';
 import { mountHeroMeadow } from './engines/meadowEngine';
-import { playSheetSlide } from './engines/audioEngine';
+import { playSheetSlide, playTileOpen } from './engines/audioEngine';
 import { useTheme } from './hooks/useTheme';
 import { useSound } from './hooks/useSound';
 import { useClipboard } from './hooks/useClipboard';
@@ -25,6 +25,10 @@ export default function App() {
   const [activeCaseId, setActiveCaseId] = useState(null);
   const [activeExperimentId, setActiveExperimentId] = useState(null);
   const handleLoaderComplete = useCallback(() => setLoaderDone(true), []);
+  const handleOpenResume = useCallback(() => {
+    playTileOpen();
+    setActiveCaseId('resume');
+  }, []);
 
   const { theme, toggleTheme } = useTheme(meadowRef);
   const { soundEnabled, toggleSound } = useSound(meadowRef);
@@ -91,12 +95,12 @@ export default function App() {
         onNavigate={handleNavigate}
         onToggleSound={toggleSound}
         onToggleTheme={toggleTheme}
-        onOpenResume={() => setActiveCaseId('resume')}
+        onOpenResume={handleOpenResume}
       />
 
       <main id="top" hidden={activeView === 'about'}>
         <HeroMeadow
-          onOpenResume={() => setActiveCaseId('resume')}
+          onOpenResume={handleOpenResume}
           onCopyEmail={handleCopyEmail}
           emailCopied={emailCopied}
         />

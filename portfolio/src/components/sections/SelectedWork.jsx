@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { WORK_GROUPS } from '../../data/portfolioData';
-import { playFilterClick } from '../../engines/audioEngine';
+import { playFilterClick, playTileOpen } from '../../engines/audioEngine';
 import { EASE, DURATION, VIEWPORT_ONCE } from '../../theme/motion';
 import { useWorkCursor } from '../../hooks/useWorkCursor';
 import FloatingCursor from '../ui/FloatingCursor';
@@ -58,6 +58,7 @@ export default function SelectedWork({ onSelectCase, onSelectExperiment, isOverl
 
   const handleOpenItem = (item) => {
     hideCursor();
+    playTileOpen();
     if (item.id === 'frog-pond' && onSelectExperiment) {
       onSelectExperiment(item.id);
     } else {
