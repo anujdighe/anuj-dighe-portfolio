@@ -18,6 +18,7 @@ const DITHER_CONFIG = {
   'hrms-ds': { bg: '#EAF1FF', fg: '#3B71D8', sx: 3.1, sy: 2.2, cx: 0.85, cy: 1.15 },
   payroll: { bg: '#E6F8F1', fg: '#158860', sx: 2.4, sy: 3.0, cx: 1.05, cy: 0.90 },
   squidly: { bg: '#F3EEFF', fg: '#6842B8', sx: 2.8, sy: 2.6, cx: 0.92, cy: 1.08 },
+  townsync: { bg: '#FFF0E6', fg: '#D3543B', sx: 3.4, sy: 2.0, cx: 0.96, cy: 1.02 },
 };
 
 export function hasDither(id) {

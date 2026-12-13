@@ -14,6 +14,7 @@ export const WORK_GROUPS = {
       image: './assets/proj_hrms.webp',
       imageAlt: 'Studio photograph of a dark laptop displaying the SociolinQ B2B HRMS design system tokens and component grid',
       dither: true,
+      demo: 'hrms',
     },
     {
       id: 'payroll',
@@ -27,12 +28,13 @@ export const WORK_GROUPS = {
       image: './assets/proj_payroll.webp',
       imageAlt: 'Studio photograph of an ultra-thin display showing an enterprise shift scheduling and payroll timeline dashboard',
       dither: true,
+      demo: 'payroll',
     },
   ],
   standalone: [
     {
       id: 'frog-pond',
-      index: '06',
+      index: '07',
       tag: 'Interactive Sim',
       org: 'Creative Coding · 2026',
       category: 'ai',
@@ -44,7 +46,7 @@ export const WORK_GROUPS = {
     },
     {
       id: 'squidly',
-      index: '05',
+      index: '06',
       tag: 'Mobile App',
       org: 'Personal Product · 2024',
       category: 'product',
@@ -55,6 +57,21 @@ export const WORK_GROUPS = {
       imageAlt: 'Studio photograph of two dark smartphones showing the Squidly mobile budgeting and expense tracker app',
       dither: true,
       mobileShot: true,
+      demo: 'squidly',
+    },
+    {
+      id: 'townsync',
+      index: '05',
+      tag: 'Mobile App',
+      org: 'Personal Product · 2025',
+      category: 'product',
+      title: 'TownSync Events',
+      desc: 'Local event discovery with instant RSVP and live alerts.',
+      metric: 'iOS & Android · Hyperlocal discovery',
+      dither: true,
+      mobileShot: true,
+      demo: 'townsync',
+      openDemo: true,
     },
     {
       id: 'ai-studio',
@@ -321,6 +338,11 @@ export const CASE_STUDIES = {
           outcome: 'Delivered a complete end-to-end mobile design system and interactive Figma prototype covering onboarding, daily logging, and analytics.',
           linkText: 'Open Figma Case Study',
           linkHref: 'https://www.figma.com/design/HCZJBJCgYDjp2loBT69Ext/Case-study-expense-tracker?node-id=527-12295'
+        },
+        'townsync': {
+          kicker: 'Personal Product · 2025',
+          title: 'TownSync Events',
+          liveEmbedUrl: './demos/townsync.html'
         },
         'ai-studio': {
           kicker: 'AI Prototyping · 2026',

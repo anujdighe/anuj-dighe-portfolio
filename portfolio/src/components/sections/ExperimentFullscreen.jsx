@@ -68,6 +68,14 @@ export default function ExperimentFullscreen({ activeId, theme, onClose }) {
             }}
             src={`/experiments/emerald_frog_pond.html#${theme}`}
           />
+        ) : data?.liveEmbedUrl ? (
+          <iframe
+            ref={iframeRef}
+            className="exp-full-iframe"
+            title={data.title}
+            allow="autoplay"
+            src={data.liveEmbedUrl}
+          />
         ) : data ? (
           <div className="exp-full-article">
             <div className="exp-full-kicker">{data.kicker || 'Experiment'}</div>

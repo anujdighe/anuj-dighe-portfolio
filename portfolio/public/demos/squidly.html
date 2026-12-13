@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Squidly — Mobile Expense Flow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ==========================================================================
+       1. SQUIDLY DESIGN TOKENS & STAGESHOW MOTION CURVES
+       ========================================================================== */
+    :root {
+      --page-bg: #f6f5fb;
+
+      /* Squidly Brand Palette */
+      --sq-purple: #603f97;
+      --sq-purple-deep: #4c2f7d;
+      --sq-purple-mid: #8b5cf6;
+      --sq-purple-soft: #f2ecff;
+      --sq-purple-tint: #f8f6fd;
+
+      --sq-ink: #1e2024;
+      --sq-ink-2: #4b5563;
+      --sq-muted: #8c939e;
+      --sq-border: rgba(30, 32, 36, 0.08);
+      --sq-surface: #ffffff;
+
+      /* Category Semantic Colors */
+      --cat-ent: #9b51e0;
+      --cat-inc: #47c472;
+      --cat-trv: #38bdf8;
+      --cat-food: #ff9f4b;
+      --cat-food-soft: #fff2e6;
+      --cat-green: #16a34a;
+
+      /* True iPhone 16 Pro Hardware */
+      --bezel-outer: #1b1c20;
+      --bezel-rim: #3a3d46;
+
+      /* Depth Tokens */
+      --ss-shadow-phone:
+        0 0 0 1px rgba(15, 23, 42, 0.14),
+        0 34px 72px -18px rgba(76, 47, 125, 0.22),
+        0 14px 28px -10px rgba(15, 23, 42, 0.14);
+      --ss-shadow-card:
+        0 1px 2px rgba(15, 23, 42, 0.04),
+        0 6px 18px -6px rgba(96, 63, 151, 0.09);
+      --ss-shadow-banner:
+        0 0 0 0.5px rgba(15, 23, 42, 0.08),
+        0 12px 28px -6px rgba(15, 23, 42, 0.18);
+
+      /* Easing Curves */
+      --ease-travel: cubic-bezier(0.45, 0, 0.1, 1);
+      --ease-uikit: cubic-bezier(0.3, 0.75, 0.1, 1);
+      --ease-arrive: cubic-bezier(0.25, 0.8, 0.25, 1);
+      --ease-ui: cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+    }
+
+    body {
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: radial-gradient(circle at 50% 35%, #f4f2ff 0%, #faf9fe 60%, #ffffff 100%);
+      color: var(--sq-ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ==========================================================================
+       2. FULL-MOBILE STAGE (Scales cleanly to fit viewport height & width)
+       ========================================================================== */
+    .phone-stage-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    .ss-stage {
+      position: relative;
+      width: 440px;
+      height: 846px;
+      transform-origin: center center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ==========================================================================
+       3. FULL IPHONE 16 PRO (380 x 786, Uncropped, Top-to-Bottom Hardware)
+       ========================================================================== */
+    .iphone-chassis {
+      position: relative;
+      width: 380px;
+      height: 786px;
+      border-radius: 56px;
+      background: var(--bezel-outer);
+      padding: 11px;
+      border: 2px solid var(--bezel-rim);
+      box-shadow: var(--ss-shadow-phone);
+    }
+
+    /* Hardware side buttons */
+    .iphone-chassis::before {
+      content: '';
+      position: absolute;
+      left: -4px;
+      top: 132px;
+      width: 3px;
+      height: 46px;
+      border-radius: 2px 0 0 2px;
+      background: #2f323a;
+      box-shadow: 0 58px 0 #2f323a;
+    }
+
+    .iphone-chassis::after {
+      content: '';
+      position: absolute;
+      right: -4px;
+      top: 164px;
+      width: 3px;
+      height: 68px;
+      border-radius: 0 2px 2px 0;
+      background: #2f323a;
+    }
+
+    .iphone-screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 45px;
+      background: #fbfaff;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* True iOS Status Bar + Dynamic Island */
+    .ios-status-bar {
+      height: 48px;
+      padding: 14px 26px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex: none;
+      position: relative;
+      z-index: 35;
+      background: #fbfaff;
+    }
+
+    .ios-time {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--sq-ink);
+      letter-spacing: -0.02em;
+    }
+
+    .ios-island {
+      position: absolute;
+      left: 50%;
+      top: 11px;
+      transform: translateX(-50%);
+      width: 104px;
+      height: 28px;
+      border-radius: 999px;
+      background: #0d0e11;
+    }
+
+    .ios-status-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--sq-ink);
+    }
+
+    /* True iOS Home Indicator */
+    .ios-home-indicator {
+      position: absolute;
+      left: 50%;
+      bottom: 8px;
+      transform: translateX(-50%);
+      width: 134px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(17, 24, 39, 0.24);
+      z-index: 45;
+      pointer-events: none;
+    }
+
+    /* ==========================================================================
+       4. NATIVE IOS NOTIFICATION BANNER (Drops Under Dynamic Island)
+       ========================================================================== */
+    .ios-banner {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      top: 52px;
+      z-index: 32;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-radius: 20px;
+      padding: 11px 14px;
+      box-shadow: var(--ss-shadow-banner);
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      transform: translateY(-110px) scale(0.95);
+      opacity: 0;
+      pointer-events: none;
+      transition:
+        transform 460ms var(--ease-uikit),
+        opacity 280ms var(--ease-ui);
+    }
+
+    .ios-banner.is-shown {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+
+    .ios-banner-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--cat-food-soft);
+      color: #ea580c;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+    }
+
+    .ios-banner-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .ios-banner-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .ios-banner-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--sq-ink);
+    }
+
+    .ios-banner-time {
+      font-size: 11px;
+      color: var(--sq-muted);
+    }
+
+    .ios-banner-msg {
+      font-size: 12.5px;
+      color: var(--sq-ink-2);
+      margin-top: 1px;
+    }
+
+    /* ==========================================================================
+       5. SQUIDLY BUDGET 1 SCREEN (Full 764px iPhone Interior)
+       ========================================================================== */
+    .sq-body {
+      flex: 1;
+      padding: 6px 20px 30px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .sq-nav-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sq-back-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--sq-purple);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      cursor: pointer;
+      flex: none;
+    }
+
+    .sq-page-title {
+      font-family: 'Plus Jakarta Sans', 'DM Sans', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--sq-ink);
+      letter-spacing: -0.02em;
+      margin-top: 6px;
+    }
+
+    /* Hero Balance Card */
+    .sq-balance-card {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 18px 18px 15px;
+      border: 1px solid var(--sq-border);
+      box-shadow: var(--ss-shadow-card);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .sq-edit-icon {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      color: var(--sq-ink-2);
+      opacity: 0.7;
+    }
+
+    .sq-amount-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: baseline;
+      font-family: 'Plus Jakarta Sans', 'DM Sans', sans-serif;
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--sq-ink);
+      font-variant-numeric: tabular-nums;
+      transition: transform 240ms var(--ease-arrive);
+    }
+
+    .sq-amount-wrap.is-bumped {
+      transform: scale(1.04);
+    }
+
+    .sq-currency {
+      position: absolute;
+      right: calc(100% + 4px);
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--sq-ink);
+    }
+
+    .sq-amount-sub {
+      font-size: 13px;
+      color: var(--sq-ink-2);
+      margin-top: 4px;
+    }
+
+    .sq-progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #eeecf5;
+      margin-top: 14px;
+      overflow: hidden;
+    }
+
+    .sq-progress-fill {
+      height: 100%;
+      width: 70%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #9d78db 0%, var(--sq-purple) 100%);
+      transition: width 680ms var(--ease-arrive);
+    }
+
+    .sq-dates-row {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--sq-muted);
+      margin-top: 7px;
+    }
+
+    /* Daily Spending Limit Card */
+    .sq-limit-card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 12px 15px;
+      border: 1px solid var(--sq-border);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .sq-limit-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--sq-purple-soft);
+      color: var(--sq-purple-mid);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+    }
+
+    .sq-limit-copy {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .sq-limit-label {
+      font-size: 12px;
+      color: var(--sq-muted);
+    }
+
+    .sq-limit-val {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--sq-ink);
+      font-variant-numeric: tabular-nums;
+      margin-top: 1px;
+    }
+
+    /* Monthly Spending Breakdown Card */
+    .sq-chart-card {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 14px 16px 15px;
+      border: 1px solid var(--sq-border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sq-section-label {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--sq-ink);
+      letter-spacing: -0.01em;
+    }
+
+    .sq-chart-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .sq-donut-svg {
+      width: 96px;
+      height: 96px;
+      flex: none;
+      transform: rotate(-90deg);
+    }
+
+    .sq-donut-arc {
+      fill: none;
+      stroke-width: 18;
+      transition: stroke-dasharray 680ms var(--ease-arrive), stroke-dashoffset 680ms var(--ease-arrive);
+    }
+
+    .sq-legend {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .sq-legend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--sq-ink-2);
+    }
+
+    .sq-legend-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .sq-legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex: none;
+    }
+
+    .sq-legend-pct {
+      font-weight: 600;
+      color: var(--sq-ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Recent Expenses Card (Fills full mobile screen naturally + animates new Swiggy row) */
+    .sq-recent-card {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 14px 16px;
+      border: 1px solid var(--sq-border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sq-tx-collapse {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 380ms var(--ease-arrive), opacity 280ms var(--ease-ui);
+    }
+
+    .sq-tx-collapse.is-open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+
+    .sq-tx-collapse-inner {
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    .sq-tx-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 0;
+      border-bottom: 1px solid rgba(30, 32, 36, 0.05);
+    }
+
+    .sq-tx-row.is-last {
+      border-bottom: none;
+      padding-bottom: 2px;
+    }
+
+    .sq-tx-row.is-new {
+      background: var(--cat-food-soft);
+      margin: 0 -8px 4px;
+      padding: 8px;
+      border-radius: 12px;
+      border-bottom: none;
+    }
+
+    .sq-tx-dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+    }
+
+    .sq-tx-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .sq-tx-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--sq-ink);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sq-tx-new-pill {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--cat-green);
+      background: #ecfdf5;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    .sq-tx-meta {
+      font-size: 11px;
+      color: var(--sq-muted);
+      margin-top: 1px;
+    }
+
+    .sq-tx-amt {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--sq-ink);
+      font-variant-numeric: tabular-nums;
+      flex: none;
+    }
+
+    /* Floating Action Button (+) */
+    .sq-fab {
+      position: absolute;
+      right: 20px;
+      bottom: 34px;
+      width: 52px;
+      height: 52px;
+      border-radius: 17px;
+      background: var(--sq-purple);
+      color: #ffffff;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 24px -6px rgba(96, 63, 151, 0.54);
+      cursor: pointer;
+      z-index: 16;
+      transition: transform 140ms var(--ease-ui), background 180ms var(--ease-ui);
+    }
+
+    .sq-fab.is-pressed {
+      transform: scale(0.9);
+      background: var(--sq-purple-deep);
+    }
+
+    /* ==========================================================================
+       6. IOS ADD EXPENSE BOTTOM SHEET + REAL INTERACTIVE NUMERIC KEYPAD
+       ========================================================================== */
+    .sheet-scrim {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 18, 28, 0.36);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 22;
+      transition: opacity 320ms var(--ease-ui);
+    }
+
+    .sheet-scrim.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .add-sheet {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 468px;
+      background: #ffffff;
+      border-radius: 28px 28px 0 0;
+      box-shadow: 0 -10px 34px rgba(15, 23, 42, 0.18);
+      z-index: 25;
+      display: flex;
+      flex-direction: column;
+      transform: translateY(102%);
+      transition: transform 440ms var(--ease-uikit);
+      overflow: hidden;
+    }
+
+    .add-sheet.is-open {
+      transform: translateY(0);
+    }
+
+    .sheet-grabber {
+      width: 38px;
+      height: 4px;
+      border-radius: 999px;
+      background: #d4d4d8;
+      margin: 10px auto 6px;
+      flex: none;
+    }
+
+    .sheet-top {
+      padding: 4px 20px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sheet-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--sq-ink);
+    }
+
+    .sheet-merchant-tag {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #c2410c;
+      background: var(--cat-food-soft);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .sheet-amount-box {
+      margin: 0 20px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: var(--sq-purple-tint);
+      border: 1.5px solid rgba(96, 63, 151, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 58px;
+    }
+
+    .sheet-amount-cur {
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--sq-purple);
+    }
+
+    .sheet-amount-digits {
+      font-family: 'Plus Jakarta Sans', 'DM Sans', sans-serif;
+      font-size: 29px;
+      font-weight: 700;
+      color: var(--sq-ink);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      min-width: 8px;
+    }
+
+    .sheet-amount-placeholder {
+      color: #b4b0c2;
+    }
+
+    .sheet-caret {
+      width: 2px;
+      height: 25px;
+      border-radius: 2px;
+      background: var(--sq-purple);
+      animation: caret-blink 1s step-end infinite;
+    }
+
+    @keyframes caret-blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    .sheet-cats {
+      padding: 13px 20px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cat-chip {
+      height: 33px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--sq-border);
+      background: #ffffff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--sq-ink-2);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background 180ms var(--ease-ui), border-color 180ms var(--ease-ui), color 180ms var(--ease-ui), transform 120ms var(--ease-ui);
+    }
+
+    .cat-chip.is-selected {
+      background: var(--cat-food-soft);
+      border-color: rgba(255, 159, 75, 0.6);
+      color: #c2410c;
+    }
+
+    .cat-chip.is-pressed {
+      transform: scale(0.94);
+    }
+
+    .cat-chip-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+
+    .sheet-cta-wrap {
+      padding: 0 20px 14px;
+    }
+
+    .sheet-save-btn {
+      width: 100%;
+      height: 44px;
+      border-radius: 13px;
+      border: none;
+      background: var(--sq-purple);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      cursor: pointer;
+      transition: background 220ms var(--ease-ui), transform 120ms var(--ease-ui);
+    }
+
+    .sheet-save-btn.is-pressed {
+      transform: scale(0.97);
+    }
+
+    .sheet-save-btn.is-done {
+      background: var(--cat-green);
+    }
+
+    /* Native iOS Numeric Keypad (sits cleanly above Home Indicator) */
+    .ios-keypad {
+      margin-top: auto;
+      background: #e5e7eb;
+      padding: 8px 7px 26px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+
+    .ios-key {
+      height: 42px;
+      border-radius: 8px;
+      background: #ffffff;
+      border: none;
+      box-shadow: 0 1px 0 rgba(15, 23, 42, 0.22);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 19px;
+      font-weight: 500;
+      color: #111827;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 90ms var(--ease-ui), transform 90ms var(--ease-ui);
+    }
+
+    .ios-key.is-ghost {
+      background: transparent;
+      box-shadow: none;
+      color: #374151;
+    }
+
+    .ios-key.is-pressed {
+      background: #d1d5db;
+      transform: scale(0.95);
+    }
+
+    /* ==========================================================================
+       7. IOS TOUCH CURSOR (Translucent Finger Tap + Ripple)
+       ========================================================================== */
+    .touch-dot {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 34px;
+      height: 34px;
+      margin-left: -17px;
+      margin-top: -17px;
+      border-radius: 50%;
+      background: rgba(96, 63, 151, 0.22);
+      border: 2px solid rgba(96, 63, 151, 0.62);
+      box-shadow: 0 4px 12px rgba(96, 63, 151, 0.24);
+      pointer-events: none;
+      z-index: 60;
+      opacity: 0;
+      will-change: transform, opacity;
+      transition: transform 420ms var(--ease-travel), opacity 200ms var(--ease-ui);
+    }
+
+    .touch-dot.is-visible {
+      opacity: 1;
+    }
+
+    .touch-dot::after {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      border: 2px solid rgba(96, 63, 151, 0.45);
+      opacity: 0;
+      transform: scale(0.75);
+      transition: transform 280ms var(--ease-arrive), opacity 280ms var(--ease-ui);
+    }
+
+    .touch-dot.is-tapping {
+      background: rgba(96, 63, 151, 0.36);
+    }
+
+    .touch-dot.is-tapping::after {
+      opacity: 1;
+      transform: scale(1.38);
+    }
+  </style>
+  <style id="embed-override">
+html, body {
+  background: transparent !important;
+  min-height: 100% !important;
+  height: 100% !important;
+  width: 100% !important;
+  padding: 14px !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+</style>
+</head>
+<body>
+  <div class="phone-stage-wrap">
+    <div class="ss-stage" id="stageCanvas">
+
+      <!-- FULL IPHONE 16 PRO (Uncropped, Complete Hardware) -->
+      <div class="iphone-chassis" id="iphoneChassis">
+        <div class="iphone-screen" id="iphoneScreen">
+
+          <!-- True iOS Status Bar + Dynamic Island -->
+          <div class="ios-status-bar">
+            <span class="ios-time">9:41</span>
+            <div class="ios-island" aria-hidden="true"></div>
+            <div class="ios-status-icons" aria-hidden="true">
+              <svg width="16" height="11" viewBox="0 0 16 11" fill="currentColor"><rect x="0" y="7" width="2.6" height="4" rx="0.8"/><rect x="4.2" y="5" width="2.6" height="6" rx="0.8"/><rect x="8.4" y="2.6" width="2.6" height="8.4" rx="0.8"/><rect x="12.6" y="0" width="2.6" height="11" rx="0.8"/></svg>
+              <svg width="22" height="11" viewBox="0 0 22 11" fill="none"><rect x="0.7" y="0.7" width="18" height="9.6" rx="2.6" stroke="currentColor" stroke-width="1.3"/><rect x="2.6" y="2.6" width="14.2" height="5.8" rx="1.2" fill="currentColor"/><path d="M20.3 3.7V7.3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+            </div>
+          </div>
+
+          <!-- Native iOS Notification Banner -->
+          <div class="ios-banner" id="iosBanner">
+            <div class="ios-banner-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+            </div>
+            <div class="ios-banner-body">
+              <div class="ios-banner-top">
+                <span class="ios-banner-title">Swiggy · UPI Paid</span>
+                <span class="ios-banner-time">now</span>
+              </div>
+              <div class="ios-banner-msg">₹250 debited · Log to Budget 1</div>
+            </div>
+          </div>
+
+          <!-- Squidly Budget 1 Screen -->
+          <div class="sq-body">
+            <div>
+              <div class="sq-nav-row">
+                <button type="button" class="sq-back-btn" id="sqBackBtn" aria-label="Reset view">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+                </button>
+              </div>
+              <div class="sq-page-title">Budget 1</div>
+            </div>
+
+            <!-- Balance Card -->
+            <div class="sq-balance-card">
+              <svg class="sq-edit-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+              <div class="sq-amount-wrap" id="balanceWrap">
+                <span class="sq-currency">₹</span>
+                <span id="balanceVal">900</span>
+              </div>
+              <div class="sq-amount-sub">left out of ₹ 3,000</div>
+              <div class="sq-progress-track">
+                <div class="sq-progress-fill" id="progressFill"></div>
+              </div>
+              <div class="sq-dates-row">
+                <span>Jan 1</span>
+                <span>Jan 31</span>
+              </div>
+            </div>
+
+            <!-- Daily Spending Limit Card -->
+            <div class="sq-limit-card">
+              <div class="sq-limit-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>
+              </div>
+              <div class="sq-limit-copy">
+                <div class="sq-limit-label">Daily Spending Limit</div>
+                <div class="sq-limit-val" id="dailyLimitVal">₹120/day</div>
+              </div>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+            </div>
+
+            <!-- Monthly Spending Breakdown -->
+            <div class="sq-chart-card">
+              <div class="sq-section-label">Monthly Spending Breakdown</div>
+              <div class="sq-chart-row">
+                <svg class="sq-donut-svg" viewBox="0 0 100 100" aria-hidden="true">
+                  <circle class="sq-donut-arc" id="arcEnt" cx="50" cy="50" r="36" stroke="var(--cat-ent)" stroke-dasharray="90.5 226.2" stroke-dashoffset="0" />
+                  <circle class="sq-donut-arc" id="arcInc" cx="50" cy="50" r="36" stroke="var(--cat-inc)" stroke-dasharray="63.3 226.2" stroke-dashoffset="-90.5" />
+                  <circle class="sq-donut-arc" id="arcTrv" cx="50" cy="50" r="36" stroke="var(--cat-trv)" stroke-dasharray="49.8 226.2" stroke-dashoffset="-153.8" />
+                  <circle class="sq-donut-arc" id="arcFood" cx="50" cy="50" r="36" stroke="var(--cat-food)" stroke-dasharray="22.6 226.2" stroke-dashoffset="-203.6" />
+                </svg>
+                <div class="sq-legend">
+                  <div class="sq-legend-item">
+                    <span class="sq-legend-left"><span class="sq-legend-dot" style="background:var(--cat-ent)"></span>Entertainment</span>
+                    <span class="sq-legend-pct" id="pctEnt">40%</span>
+                  </div>
+                  <div class="sq-legend-item">
+                    <span class="sq-legend-left"><span class="sq-legend-dot" style="background:var(--cat-inc)"></span>Income</span>
+                    <span class="sq-legend-pct" id="pctInc">28%</span>
+                  </div>
+                  <div class="sq-legend-item">
+                    <span class="sq-legend-left"><span class="sq-legend-dot" style="background:var(--cat-trv)"></span>Travel</span>
+                    <span class="sq-legend-pct" id="pctTrv">22%</span>
+                  </div>
+                  <div class="sq-legend-item">
+                    <span class="sq-legend-left"><span class="sq-legend-dot" style="background:var(--cat-food)"></span>Food &amp; Dine</span>
+                    <span class="sq-legend-pct" id="pctFood">10%</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Recent Expenses (Live Swiggy row slides in on save) -->
+            <div class="sq-recent-card">
+              <div class="sq-section-label">Recent Expenses</div>
+              <div>
+                <div class="sq-tx-collapse" id="newTxCollapse">
+                  <div class="sq-tx-collapse-inner">
+                    <div class="sq-tx-row is-new">
+                      <div class="sq-tx-dot" style="background:#ffe4cc; color:#ea580c;">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+                      </div>
+                      <div class="sq-tx-info">
+                        <div class="sq-tx-name">Swiggy <span class="sq-tx-new-pill">Just now</span></div>
+                        <div class="sq-tx-meta">Food &amp; Dine · UPI</div>
+                      </div>
+                      <div class="sq-tx-amt" id="newTxAmt">−₹250</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="sq-tx-row">
+                  <div class="sq-tx-dot" style="background:#e0f2fe; color:#0284c7;">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="16" x="4" y="3" rx="2"/><path d="M4 11h16"/><path d="M12 3v8"/><path d="m8 19-2 3"/><path d="m18 22-2-3"/></svg>
+                  </div>
+                  <div class="sq-tx-info">
+                    <div class="sq-tx-name">Mumbai Metro</div>
+                    <div class="sq-tx-meta">Travel · Yesterday</div>
+                  </div>
+                  <div class="sq-tx-amt">−₹180</div>
+                </div>
+
+                <div class="sq-tx-row is-last">
+                  <div class="sq-tx-dot" style="background:#f3e8ff; color:#7e22ce;">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="15" x="2" y="7" rx="2" ry="2"/><polyline points="17 2 12 7 7 2"/></svg>
+                  </div>
+                  <div class="sq-tx-info">
+                    <div class="sq-tx-name">BookMyShow</div>
+                    <div class="sq-tx-meta">Entertainment · Jan 18</div>
+                  </div>
+                  <div class="sq-tx-amt">−₹420</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- FAB (+) -->
+          <button type="button" class="sq-fab" id="targetFab" aria-label="Add expense">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+          </button>
+
+          <!-- Add Expense Sheet with Real iOS Numeric Keypad -->
+          <div class="sheet-scrim" id="sheetScrim"></div>
+          <div class="add-sheet" id="addSheet">
+            <div class="sheet-grabber" aria-hidden="true"></div>
+            <div class="sheet-top">
+              <span class="sheet-title">Add Expense</span>
+              <span class="sheet-merchant-tag">Swiggy · UPI</span>
+            </div>
+
+            <div class="sheet-amount-box">
+              <span class="sheet-amount-cur">₹</span>
+              <span class="sheet-amount-digits" id="typedDigits"><span class="sheet-amount-placeholder">0</span></span>
+              <span class="sheet-caret" id="sheetCaret"></span>
+            </div>
+
+            <div class="sheet-cats">
+              <button type="button" class="cat-chip" id="chipFood" data-cat="food">
+                <span class="cat-chip-dot" style="background:var(--cat-food)"></span>
+                Food &amp; Dine
+              </button>
+              <button type="button" class="cat-chip" id="chipTravel" data-cat="travel">
+                <span class="cat-chip-dot" style="background:var(--cat-trv)"></span>
+                Travel
+              </button>
+              <button type="button" class="cat-chip" id="chipEnt" data-cat="ent">
+                <span class="cat-chip-dot" style="background:var(--cat-ent)"></span>
+                Fun
+              </button>
+            </div>
+
+            <div class="sheet-cta-wrap">
+              <button type="button" class="sheet-save-btn" id="targetSaveBtn">
+                <span id="saveBtnText">Add Expense</span>
+              </button>
+            </div>
+
+            <!-- Real iOS Numeric Keypad -->
+            <div class="ios-keypad" id="iosKeypad">
+              <button type="button" class="ios-key" data-key="1">1</button>
+              <button type="button" class="ios-key" data-key="2" id="key2">2</button>
+              <button type="button" class="ios-key" data-key="3">3</button>
+              <button type="button" class="ios-key" data-key="4">4</button>
+              <button type="button" class="ios-key" data-key="5" id="key5">5</button>
+              <button type="button" class="ios-key" data-key="6">6</button>
+              <button type="button" class="ios-key" data-key="7">7</button>
+              <button type="button" class="ios-key" data-key="8">8</button>
+              <button type="button" class="ios-key" data-key="9">9</button>
+              <button type="button" class="ios-key is-ghost" data-key=".">.</button>
+              <button type="button" class="ios-key" data-key="0" id="key0">0</button>
+              <button type="button" class="ios-key is-ghost" data-key="back" aria-label="Delete">⌫</button>
+            </div>
+          </div>
+
+          <!-- Native iOS Home Indicator -->
+          <div class="ios-home-indicator" aria-hidden="true"></div>
+
+        </div>
+      </div>
+
+      <!-- IOS TOUCH CURSOR -->
+      <div class="touch-dot" id="touchDot" aria-hidden="true"></div>
+
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const stageCanvas = document.getElementById('stageCanvas');
+
+      const iosBanner = document.getElementById('iosBanner');
+      const balanceWrap = document.getElementById('balanceWrap');
+      const balanceVal = document.getElementById('balanceVal');
+      const progressFill = document.getElementById('progressFill');
+      const dailyLimitVal = document.getElementById('dailyLimitVal');
+      const newTxCollapse = document.getElementById('newTxCollapse');
+      const newTxAmt = document.getElementById('newTxAmt');
+
+      const arcEnt = document.getElementById('arcEnt');
+      const arcInc = document.getElementById('arcInc');
+      const arcTrv = document.getElementById('arcTrv');
+      const arcFood = document.getElementById('arcFood');
+      const pctEnt = document.getElementById('pctEnt');
+      const pctInc = document.getElementById('pctInc');
+      const pctTrv = document.getElementById('pctTrv');
+      const pctFood = document.getElementById('pctFood');
+
+      const targetFab = document.getElementById('targetFab');
+      const sheetScrim = document.getElementById('sheetScrim');
+      const addSheet = document.getElementById('addSheet');
+      const typedDigits = document.getElementById('typedDigits');
+      const sheetCaret = document.getElementById('sheetCaret');
+      const chipFood = document.getElementById('chipFood');
+      const targetSaveBtn = document.getElementById('targetSaveBtn');
+      const saveBtnText = document.getElementById('saveBtnText');
+      const key2 = document.getElementById('key2');
+      const key5 = document.getElementById('key5');
+      const key0 = document.getElementById('key0');
+      const touchDot = document.getElementById('touchDot');
+
+      const DESIGN_W = 440;
+      const DESIGN_H = 846;
+
+      let isPlaying = true;
+      let runToken = 0;
+      let currentInput = '';
+      let numRaf = null;
+      let currentScale = 1;
+
+      /* ---------- Fit Full iPhone Cleanly Inside Viewport ---------- */
+      function updateScale() {
+        const availW = Math.max(260, window.innerWidth - 32);
+        const availH = Math.max(460, window.innerHeight - 32);
+        currentScale = Math.min(availW / DESIGN_W, availH / DESIGN_H, 1);
+        stageCanvas.style.transform = `scale(${currentScale})`;
+      }
+      window.addEventListener('resize', updateScale);
+      updateScale();
+
+      /* ---------- Measured Target Coordinates ---------- */
+      function rectCenter(el) {
+        const sRect = stageCanvas.getBoundingClientRect();
+        const eRect = el.getBoundingClientRect();
+        const scale = sRect.width / DESIGN_W;
+        return {
+          x: (eRect.left - sRect.left) / scale + (eRect.width / scale) * 0.5,
+          y: (eRect.top - sRect.top) / scale + (eRect.height / scale) * 0.5
+        };
+      }
+
+      function moveTouch(x, y, show = true) {
+        touchDot.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`;
+        touchDot.classList.toggle('is-visible', show);
+      }
+
+      function wait(ms, token) {
+        return new Promise((resolve) => {
+          setTimeout(() => resolve(token === runToken && isPlaying), ms);
+        });
+      }
+
+      async function tapElement(el, token, travelMs = 420) {
+        const pt = rectCenter(el);
+        moveTouch(pt.x, pt.y, true);
+        if (!(await wait(travelMs, token))) return false;
+        touchDot.classList.add('is-tapping');
+        el.classList.add('is-pressed');
+        if (!(await wait(140, token))) return false;
+        touchDot.classList.remove('is-tapping');
+        el.classList.remove('is-pressed');
+        return true;
+      }
+
+      /* ---------- Smooth Number Roll ---------- */
+      function rollNumber(el, from, to, duration) {
+        if (numRaf) cancelAnimationFrame(numRaf);
+        const start = performance.now();
+        function frame(now) {
+          const t = Math.min(1, (now - start) / duration);
+          const eased = 1 - Math.pow(1 - t, 3);
+          const val = Math.round(from + (to - from) * eased);
+          el.textContent = val.toLocaleString('en-IN');
+          if (t < 1) numRaf = requestAnimationFrame(frame);
+        }
+        numRaf = requestAnimationFrame(frame);
+      }
+
+      function renderTyped(str) {
+        currentInput = str;
+        if (!str) {
+          typedDigits.innerHTML = '<span class="sheet-amount-placeholder">0</span>';
+        } else {
+          typedDigits.textContent = str;
+        }
+      }
+
+      function setSheetOpen(open) {
+        sheetScrim.classList.toggle('is-open', open);
+        addSheet.classList.toggle('is-open', open);
+      }
+
+      function setDonutState(updated) {
+        if (!updated) {
+          arcEnt.setAttribute('stroke-dasharray', '90.5 226.2');
+          arcEnt.setAttribute('stroke-dashoffset', '0');
+          arcInc.setAttribute('stroke-dasharray', '63.3 226.2');
+          arcInc.setAttribute('stroke-dashoffset', '-90.5');
+          arcTrv.setAttribute('stroke-dasharray', '49.8 226.2');
+          arcTrv.setAttribute('stroke-dashoffset', '-153.8');
+          arcFood.setAttribute('stroke-dasharray', '22.6 226.2');
+          arcFood.setAttribute('stroke-dashoffset', '-203.6');
+          pctEnt.textContent = '40%';
+          pctInc.textContent = '28%';
+          pctTrv.textContent = '22%';
+          pctFood.textContent = '10%';
+        } else {
+          arcEnt.setAttribute('stroke-dasharray', '83.7 226.2');
+          arcEnt.setAttribute('stroke-dashoffset', '0');
+          arcInc.setAttribute('stroke-dasharray', '58.8 226.2');
+          arcInc.setAttribute('stroke-dashoffset', '-83.7');
+          arcTrv.setAttribute('stroke-dasharray', '45.2 226.2');
+          arcTrv.setAttribute('stroke-dashoffset', '-142.5');
+          arcFood.setAttribute('stroke-dasharray', '38.5 226.2');
+          arcFood.setAttribute('stroke-dashoffset', '-187.7');
+          pctEnt.textContent = '37%';
+          pctInc.textContent = '26%';
+          pctTrv.textContent = '20%';
+          pctFood.textContent = '17%';
+        }
+      }
+
+      function resetScene() {
+        iosBanner.classList.remove('is-shown');
+        setSheetOpen(false);
+        renderTyped('');
+        sheetCaret.style.opacity = '1';
+        chipFood.classList.remove('is-selected');
+        targetSaveBtn.classList.remove('is-done');
+        saveBtnText.textContent = 'Add Expense';
+        balanceVal.textContent = '900';
+        progressFill.style.width = '70%';
+        dailyLimitVal.textContent = '₹120/day';
+        newTxAmt.textContent = '−₹250';
+        newTxCollapse.classList.remove('is-open');
+        setDonutState(false);
+        touchDot.classList.remove('is-visible', 'is-tapping');
+      }
+
+      /* ---------- Continuous Choreography Loop ---------- */
+      async function runLoop() {
+        const token = ++runToken;
+
+        while (token === runToken && isPlaying) {
+          resetScene();
+          if (!(await wait(550, token))) return;
+
+          // Beat 1: Native iOS UPI Payment Notification drops under Dynamic Island
+          iosBanner.classList.add('is-shown');
+          if (!(await wait(1450, token))) return;
+          iosBanner.classList.remove('is-shown');
+          if (!(await wait(260, token))) return;
+
+          // Beat 2: Tap + FAB to open Add Expense bottom sheet
+          if (!(await tapElement(targetFab, token, 460))) return;
+          setSheetOpen(true);
+          touchDot.classList.remove('is-visible');
+          if (!(await wait(520, token))) return;
+
+          // Physically tap 2 -> 5 -> 0 on the native iOS keypad
+          if (!(await tapElement(key2, token, 360))) return;
+          renderTyped('2');
+          if (!(await wait(160, token))) return;
+
+          if (!(await tapElement(key5, token, 300))) return;
+          renderTyped('25');
+          if (!(await wait(160, token))) return;
+
+          if (!(await tapElement(key0, token, 300))) return;
+          renderTyped('250');
+          if (!(await wait(360, token))) return;
+
+          // Beat 3: Tap Food & Dine category chip, then Add Expense
+          if (!(await tapElement(chipFood, token, 400))) return;
+          chipFood.classList.add('is-selected');
+          if (!(await wait(320, token))) return;
+
+          if (!(await tapElement(targetSaveBtn, token, 380))) return;
+          sheetCaret.style.opacity = '0';
+          targetSaveBtn.classList.add('is-done');
+          saveBtnText.textContent = '✓ Expense Added';
+          touchDot.classList.remove('is-visible');
+          if (!(await wait(580, token))) return;
+
+          // Beat 4: Dismiss sheet -> Live balance, daily limit, donut & recent list update
+          setSheetOpen(false);
+          if (!(await wait(340, token))) return;
+
+          balanceWrap.classList.add('is-bumped');
+          rollNumber(balanceVal, 900, 650, 680);
+          progressFill.style.width = '78.3%';
+          setTimeout(() => {
+            dailyLimitVal.textContent = '₹108/day';
+            setDonutState(true);
+            newTxCollapse.classList.add('is-open');
+          }, 120);
+          setTimeout(() => balanceWrap.classList.remove('is-bumped'), 340);
+
+          // Hold updated payoff state
+          if (!(await wait(2800, token))) return;
+
+          // Smoothly retract new row before next loop
+          newTxCollapse.classList.remove('is-open');
+          if (!(await wait(360, token))) return;
+        }
+      }
+
+      /* ---------- Direct Interactive Touch Support Inside Phone ---------- */
+      function pauseAuto() {
+        if (!isPlaying) return;
+        isPlaying = false;
+        runToken++;
+        touchDot.classList.remove('is-visible', 'is-tapping');
+      }
+
+      targetFab.addEventListener('click', () => {
+        pauseAuto();
+        setSheetOpen(true);
+      });
+
+      document.getElementById('iosKeypad').addEventListener('click', (e) => {
+        const keyBtn = e.target.closest('.ios-key');
+        if (!keyBtn) return;
+        pauseAuto();
+        const k = keyBtn.dataset.key;
+        if (k === 'back') {
+          renderTyped(currentInput.slice(0, -1));
+        } else if (currentInput.length < 5) {
+          renderTyped(currentInput + k);
+        }
+      });
+
+      document.querySelectorAll('.cat-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          pauseAuto();
+          document.querySelectorAll('.cat-chip').forEach((c) => c.classList.remove('is-selected'));
+          chip.classList.add('is-selected');
+        });
+      });
+
+      document.getElementById('sqBackBtn').addEventListener('click', () => {
+        runToken++;
+        resetScene();
+        isPlaying = true;
+        runLoop();
+      });
+
+      targetSaveBtn.addEventListener('click', () => {
+        pauseAuto();
+        const amt = Math.min(900, Math.max(0, parseInt(currentInput || '250', 10)));
+        targetSaveBtn.classList.add('is-done');
+        saveBtnText.textContent = '✓ Expense Added';
+        setTimeout(() => {
+          setSheetOpen(false);
+          const nextBal = Math.max(0, 900 - amt);
+          rollNumber(balanceVal, 900, nextBal, 600);
+          progressFill.style.width = Math.min(100, 70 + (amt / 3000) * 100) + '%';
+          dailyLimitVal.textContent = `₹${Math.max(40, Math.round(nextBal / 6))}/day`;
+          newTxAmt.textContent = `−₹${amt.toLocaleString('en-IN')}`;
+          setDonutState(true);
+          newTxCollapse.classList.add('is-open');
+        }, 420);
+      });
+
+      const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      window.addEventListener('load', () => {
+        updateScale();
+        if (reducedMotion) {
+          isPlaying = false;
+          balanceVal.textContent = '650';
+          progressFill.style.width = '78.3%';
+          dailyLimitVal.textContent = '₹108/day';
+          setDonutState(true);
+          newTxCollapse.classList.add('is-open');
+        } else {
+          runLoop();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

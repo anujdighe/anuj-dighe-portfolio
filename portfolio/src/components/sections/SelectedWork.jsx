@@ -55,8 +55,9 @@ export default function SelectedWork({ onSelectCase, onSelectExperiment, isOverl
     // Each tile lands on its own pentatonic note (01 → G4, 02 → A4, ...).
     const variant = Math.max(0, (parseInt(item.index, 10) || 1) - 1) % 5;
     playTileOpen(variant);
-    if (item.id === 'frog-pond' && onSelectExperiment) {
-      onSelectExperiment(item.id);
+    if (item.id === 'frog-pond' || item.openDemo) {
+      if (onSelectExperiment) onSelectExperiment(item.id);
+      else onSelectCase(item.id);
     } else {
       onSelectCase(item.id);
     }
@@ -91,9 +92,23 @@ export default function SelectedWork({ onSelectCase, onSelectExperiment, isOverl
       >
         {item.dither && <DitherCanvas id={item.id} />}
         <div className="stage-vignette" aria-hidden="true" />
-        <div className="project-shot">
-          <img src={item.image} alt={item.imageAlt} loading="lazy" />
-        </div>
+        {item.demo ? (
+          <div className="project-shot is-demo">
+            <iframe
+              className="demo-frame"
+              src={`./demos/${item.demo}.html`}
+              title={`${item.title} interactive demo`}
+              loading="lazy"
+              allowTransparency="true"
+              tabIndex={-1}
+              aria-hidden="true"
+            />
+          </div>
+        ) : (
+          <div className="project-shot">
+            <img src={item.image} alt={item.imageAlt} loading="lazy" />
+          </div>
+        )}
       </div>
       <div className="project-meta">
         <div className="project-meta-left">
