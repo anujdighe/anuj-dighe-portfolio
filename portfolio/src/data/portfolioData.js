@@ -34,6 +34,16 @@ export const WORK_GROUPS = {
       dither: true,
       demo: 'payroll',
     },
+    {
+      id: 'quiz-master',
+      index: '03',
+      tag: 'UX Internship',
+      org: 'Ceeras IT Services · 2025',
+      category: 'product',
+      title: 'Quiz Master',
+      desc: 'Timed online assessment interface designed during my UX internship.',
+      demo: 'quiz-master',
+    },
   ],
   standalone: [
     {
@@ -440,6 +450,89 @@ export const CASE_STUDIES = {
           kicker: 'Personal Product · 2025',
           title: 'TownSync Events',
           liveEmbedUrl: `./demos/townsync.html?v=${DEMO_VERSION}`
+        },
+        'quiz-master': {
+          editorial: true,
+          company: 'Ceeras IT Services',
+          tagline: 'Quiz Master assessment platform',
+          displayTitle: 'Quiz Master — designing a calm, role-based online assessment platform from scratch.',
+          kicker: 'Ceeras IT Services · 2025',
+          title: 'Quiz Master — designing a calm, role-based online assessment platform from scratch.',
+          domainUrl: 'https://ceeras.in/',
+          domainLabel: 'ceeras.in',
+          metaPills: [
+            { label: 'Role', pills: ['UI/UX Designer Intern'] },
+            { label: 'Timeline', pills: ['Feb – Jun 2025'] },
+            { label: 'Scope', pills: ['10–14 web screens', '0 → 1 UI'] },
+          ],
+          sections: [
+            {
+              id: 'sec-intro',
+              tocLabel: 'Intro',
+              quizVisual: 'hero-preview',
+              visualBeforeCopy: true,
+              paragraphs: [
+                'During my four-month UI/UX design internship in the Software Development department at **Ceeras IT Services**, I designed **Quiz Master** from wireframes to high-fidelity screens. The web platform serves two distinct audiences under one roof: **Students** taking timed, multi-round assessments and **Admins** authoring quizzes, moderating access, and reviewing live participation.',
+              ],
+            },
+            {
+              id: 'sec-roles',
+              tocLabel: 'Role split',
+              eyebrow: '01 · Role Architecture',
+              heading: 'Splitting Student and Admin journeys before login',
+              paragraphs: [
+                'Early assessment portals often dump students and instructors into the same login form and sort permissions afterward, causing confusion on first visit. I structured the onboarding around a clear **role-first entry** paired with a concise four-step mental model so students understand how a timed session works before the clock ever starts.',
+              ],
+              quizVisual: 'role-architecture',
+            },
+            {
+              id: 'sec-admin',
+              tocLabel: 'Admin & authoring',
+              eyebrow: '02 · Admin Authoring',
+              heading: 'A 3-step quiz builder with live student preview',
+              paragraphs: [
+                'Instructors authoring multi-round tests frequently struggle to predict how long stems, math expressions, or option sets will render for students. Instead of hiding preview behind a separate publish step, I paired the **3-step authoring flow** (*Quiz Info → Questions → Preview*) with a live, synced student card right beside the form—cutting formatting mistakes before a quiz goes live.',
+              ],
+              quizVisual: 'authoring-schematic',
+            },
+            {
+              id: 'sec-runner',
+              tocLabel: 'Test runner',
+              eyebrow: '03 · Student Test Runner',
+              heading: 'Calm focus under a live countdown',
+              paragraphs: [
+                'Timed exams fail when chrome competes with the question. I kept the runner visually quiet—neutral surfaces, generous option hit targets, and a single high-contrast emerald primary accent (`#10B981`) reserved for selected answers and submission. Before the timer begins, an explicit **instruction gate** summarizes total questions, points, and passing criteria while keeping *Start Quiz* locked until acknowledged.',
+                'Inside the test, a persistent right-hand **Question Overview** grid gives students instant spatial memory across rounds, separating *Answered*, *Marked for Review*, and *Not Answered* states without forcing them to hunt through pagination.',
+              ],
+            },
+            {
+              id: 'sec-states',
+              tocLabel: 'States & recovery',
+              eyebrow: '04 · Progress Feedback & Error States',
+              heading: 'Designing every state a student can hit mid-test',
+              paragraphs: [
+                'Real assessments break at the edges—connection drops, accidental navigation, or unreviewed questions right before time expires. Alongside the core happy path, I designed explicit visual states for the question grid, non-blocking toast confirmations, auto-save messaging, and a clean 404 recovery screen so students never lose trust in whether their answers were recorded.',
+              ],
+              quizVisual: 'state-matrix',
+            },
+            {
+              id: 'sec-takeaways',
+              tocLabel: 'Takeaways',
+              eyebrow: '05 · Takeaways',
+              heading: 'What shipping my first 0 → 1 web app taught me',
+              quizVisual: 'takeaways',
+            },
+            {
+              id: 'sec-verification',
+              tocLabel: 'Verification',
+              eyebrow: '06 · Internship Verification',
+              heading: 'Official completion certificate',
+              paragraphs: [
+                'Because **Quiz Master** was an internal internship project that was not publicly launched, there is no live production link to share. My official internship completion certificate from **Ceeras IT Services Pvt Limited** is included below to verify my tenure, role, and contributions.',
+              ],
+              quizVisual: 'certificate',
+            },
+          ],
         },
         'quizify': {
           kicker: 'Ceeras IT Services · 2025',

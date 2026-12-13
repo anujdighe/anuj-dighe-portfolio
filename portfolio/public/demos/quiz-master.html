@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz Master (Ceeras IT) — Product Shot</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --qm-emerald: #10b981;
+      --qm-emerald-dark: #059669;
+      --qm-emerald-soft: rgba(16, 185, 129, 0.12);
+      --qm-amber: #f59e0b;
+      --qm-amber-soft: rgba(245, 158, 11, 0.14);
+      --ss-surface: #ffffff;
+      --ss-sidebar: #f8faf9;
+      --ss-border: rgba(15, 23, 42, 0.09);
+      --ss-ink: #18181b;
+      --ss-ink-muted: #64748b;
+      --ss-ink-faint: #94a3b8;
+      --ss-bar: #e2e8f0;
+      --ss-shadow-hero:
+        0 0 0 1px rgba(15, 23, 42, 0.08),
+        0 32px 68px -16px rgba(4, 16, 12, 0.55),
+        0 10px 24px -6px rgba(4, 16, 12, 0.32);
+      --ease-travel: cubic-bezier(0.45, 0, 0.1, 1);
+      --ease-arrive: cubic-bezier(0.25, 0.8, 0.25, 1);
+      --ease-ui: cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0c1714;
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Full-bleed Bayer 8x8 Dithered Stage */
+    .dither-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      isolation: isolate;
+      user-select: none;
+    }
+
+    .dither-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .stage-vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 68% 68% at 50% 50%, rgba(16, 185, 129, 0.06) 0%, rgba(6, 14, 11, 0.34) 100%);
+    }
+
+    /* Centered Scalable Stage (860 x 500 coordinate space) */
+    .shot-scaler {
+      position: relative;
+      z-index: 2;
+      width: 860px;
+      height: 500px;
+      transform-origin: center center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+    }
+
+    /* Centered Quiz Master Browser Window */
+    .qm-window {
+      position: relative;
+      width: 740px;
+      height: 416px;
+      background: var(--ss-surface);
+      border-radius: 13px;
+      box-shadow: var(--ss-shadow-hero);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* macOS Window Chrome (38px) */
+    .qm-chrome {
+      height: 38px;
+      flex: none;
+      background: #fafafa;
+      border-bottom: 1px solid var(--ss-border);
+      display: flex;
+      align-items: center;
+      padding: 0 14px;
+      gap: 12px;
+    }
+
+    .qm-lights {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex: none;
+    }
+
+    .qm-light {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      box-shadow: inset 0 0 0 0.5px rgba(15, 23, 42, 0.14);
+    }
+    .qm-light.r { background: #ff5f57; }
+    .qm-light.y { background: #febc2e; }
+    .qm-light.g { background: #28c840; }
+
+    .qm-url-pill {
+      height: 24px;
+      padding: 0 11px;
+      border-radius: 6px;
+      background: #ffffff;
+      border: 1px solid var(--ss-border);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--ss-ink-muted);
+      margin-left: 8px;
+    }
+    .qm-url-pill svg { width: 11px; height: 11px; color: var(--ss-ink-faint); flex: none; }
+
+    .qm-status-pill {
+      margin-left: auto;
+      height: 24px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      border: 1px solid var(--ss-border);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--ss-ink-muted);
+      transition: background 240ms var(--ease-ui), border-color 240ms var(--ease-ui), color 240ms var(--ease-ui);
+    }
+
+    .qm-status-pill.is-done {
+      background: var(--qm-emerald-soft);
+      border-color: rgba(16, 185, 129, 0.3);
+      color: var(--qm-emerald-dark);
+    }
+
+    .qm-status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--qm-amber);
+      transition: background 240ms var(--ease-ui);
+    }
+
+    .qm-status-pill.is-done .qm-status-dot {
+      background: var(--qm-emerald);
+    }
+
+    /* Window Body */
+    .qm-body {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+    }
+
+    .qm-sidebar {
+      width: 122px;
+      flex: none;
+      background: var(--ss-sidebar);
+      border-right: 1px solid var(--ss-border);
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .qm-side-brand {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 2px 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ss-ink);
+      letter-spacing: -0.01em;
+    }
+
+    .qm-side-mark {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      background: var(--qm-emerald);
+      display: grid;
+      place-items: center;
+      color: #ffffff;
+      flex: none;
+    }
+
+    .qm-side-item {
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ss-ink-muted);
+    }
+
+    .qm-side-item.is-active {
+      background: var(--qm-emerald-soft);
+      color: var(--qm-emerald-dark);
+    }
+
+    .qm-side-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      background: var(--ss-bar);
+      flex: none;
+    }
+
+    .ss-bar {
+      height: 6.5px;
+      border-radius: 999px;
+      background: var(--ss-bar);
+      flex: none;
+    }
+
+    /* Main Workspace */
+    .qm-workspace {
+      flex: 1;
+      min-width: 0;
+      display: grid;
+      grid-template-columns: 1fr 164px;
+      background: #ffffff;
+    }
+
+    .qm-main {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      border-right: 1px solid var(--ss-border);
+      min-width: 0;
+    }
+
+    .qm-head-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .qm-quiz-title {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--ss-ink);
+    }
+
+    .qm-rounds-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .qm-rounds {
+      display: inline-flex;
+      background: #f1f5f9;
+      padding: 2.5px;
+      border-radius: 7px;
+      gap: 2px;
+    }
+
+    .qm-round-pill {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ss-ink-muted);
+      padding: 3px 9px;
+      border-radius: 5px;
+    }
+
+    .qm-round-pill.is-active {
+      background: #ffffff;
+      color: var(--ss-ink);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+    .qm-progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--ss-ink-muted);
+    }
+
+    .qm-progress-track {
+      width: 74px;
+      height: 6px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+    }
+
+    .qm-progress-fill {
+      height: 100%;
+      width: 90%;
+      border-radius: 999px;
+      background: var(--qm-emerald);
+      transition: width 360ms var(--ease-arrive);
+    }
+
+    /* Question Card */
+    .qm-q-card {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .qm-q-text {
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1.4;
+      color: var(--ss-ink);
+    }
+
+    .qm-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .qm-opt {
+      height: 40px;
+      padding: 0 11px;
+      border-radius: 8px;
+      border: 1px solid var(--ss-border);
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ss-ink);
+      text-align: left;
+      transition:
+        border-color 180ms var(--ease-ui),
+        background 180ms var(--ease-ui),
+        transform 120ms var(--ease-ui);
+    }
+
+    .qm-opt.is-pressed {
+      transform: scale(0.97);
+    }
+
+    .qm-opt.is-selected {
+      border-color: var(--qm-emerald);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .qm-opt-key {
+      width: 21px;
+      height: 21px;
+      border-radius: 5px;
+      background: #f1f5f9;
+      color: var(--ss-ink-muted);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 500;
+      display: grid;
+      place-items: center;
+      flex: none;
+      transition: background 180ms var(--ease-ui), color 180ms var(--ease-ui);
+    }
+
+    .qm-opt.is-selected .qm-opt-key {
+      background: var(--qm-emerald);
+      color: #ffffff;
+    }
+
+    /* Bottom Action Row */
+    .qm-actions {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid var(--ss-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .qm-btn-ghost {
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 7px;
+      border: 1px solid var(--ss-border);
+      background: #ffffff;
+      color: var(--ss-ink-muted);
+      font-size: 11.5px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 160ms var(--ease-ui), border-color 160ms var(--ease-ui), color 160ms var(--ease-ui), transform 120ms var(--ease-ui);
+    }
+
+    .qm-btn-ghost.is-pressed {
+      transform: scale(0.96);
+    }
+
+    .qm-btn-ghost.is-cleared {
+      border-color: rgba(16, 185, 129, 0.35);
+      background: rgba(16, 185, 129, 0.08);
+      color: var(--qm-emerald-dark);
+    }
+
+    .qm-btn-submit {
+      height: 32px;
+      padding: 0 14px;
+      border-radius: 7px;
+      border: none;
+      background: var(--qm-emerald);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0px;
+      transition: background 180ms var(--ease-ui), transform 120ms var(--ease-ui), padding 220ms var(--ease-arrive);
+    }
+
+    .qm-btn-submit.is-pressed {
+      transform: scale(0.96);
+      background: var(--qm-emerald-dark);
+    }
+
+    .qm-btn-submit.is-done {
+      background: #047857;
+    }
+
+    .qm-spinner-slot {
+      width: 0;
+      margin-right: 0;
+      opacity: 0;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      transition: width 240ms var(--ease-arrive), margin-right 240ms var(--ease-arrive), opacity 180ms var(--ease-ui);
+    }
+
+    .qm-btn-submit.is-submitting .qm-spinner-slot {
+      width: 13px;
+      margin-right: 7px;
+      opacity: 1;
+    }
+
+    .qm-spinner {
+      width: 13px;
+      height: 13px;
+      animation: qm-spin 0.8s linear infinite;
+    }
+
+    @keyframes qm-spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Right Question Overview Panel */
+    .qm-overview {
+      padding: 16px 14px;
+      background: #fbfcfc;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .qm-overview-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ss-ink-faint);
+    }
+
+    .qm-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+    }
+
+    .qm-cell {
+      height: 24px;
+      border-radius: 5px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 500;
+      display: grid;
+      place-items: center;
+      background: #f1f5f9;
+      color: var(--ss-ink-muted);
+      border: 1px solid transparent;
+      transition: background 220ms var(--ease-ui), color 220ms var(--ease-ui), border-color 220ms var(--ease-ui);
+    }
+
+    .qm-cell.is-answered {
+      background: var(--qm-emerald-soft);
+      color: var(--qm-emerald-dark);
+      border-color: rgba(16, 185, 129, 0.25);
+    }
+
+    .qm-cell.is-review {
+      background: var(--qm-amber-soft);
+      color: #b45309;
+      border-color: rgba(245, 158, 11, 0.34);
+    }
+
+    .qm-cell.is-current {
+      border-color: var(--qm-emerald);
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.16);
+    }
+
+    .qm-legend {
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-top: 10px;
+      border-top: 1px solid var(--ss-border);
+      font-size: 10.5px;
+      color: var(--ss-ink-muted);
+    }
+
+    .qm-leg-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .qm-leg-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .qm-leg-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 2px;
+    }
+    .qm-leg-dot.ans { background: var(--qm-emerald); }
+    .qm-leg-dot.rev { background: var(--qm-amber); }
+
+    /* Realistic macOS Cursor */
+    .ss-cursor {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 40;
+      pointer-events: none;
+      will-change: transform;
+      transform: translate3d(520px, 230px, 0);
+      transition: transform 680ms var(--ease-travel), opacity 260ms var(--ease-ui);
+    }
+
+    .ss-cursor-inner {
+      position: relative;
+      width: 22px;
+      height: 22px;
+      transform-origin: 4px 3px;
+      transition: transform 110ms var(--ease-ui);
+      filter: drop-shadow(0 2px 5px rgba(15, 23, 42, 0.32));
+    }
+
+    .ss-cursor.is-pressing .ss-cursor-inner {
+      transform: scale(0.88);
+    }
+
+    .ss-cursor-svg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      transition: opacity 120ms var(--ease-ui), transform 140ms var(--ease-ui);
+    }
+
+    .ss-cursor-arrow { opacity: 1; }
+    .ss-cursor-hand { opacity: 0; transform: translate(-4px, -1px) scale(0.94); }
+    .ss-cursor[data-kind="hand"] .ss-cursor-arrow { opacity: 0; transform: scale(0.92); }
+    .ss-cursor[data-kind="hand"] .ss-cursor-hand { opacity: 1; transform: translate(-4px, -1px) scale(1); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ss-cursor { display: none; }
+      .qm-spinner { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="dither-stage" id="ditherStage">
+    <canvas class="dither-canvas" id="ditherCanvas" aria-hidden="true"></canvas>
+    <div class="stage-vignette" aria-hidden="true"></div>
+
+    <div class="shot-scaler" id="shotScaler">
+      <div class="qm-window" id="qmWindow">
+        <!-- Browser Chrome -->
+        <div class="qm-chrome">
+          <div class="qm-lights" aria-hidden="true">
+            <span class="qm-light r"></span>
+            <span class="qm-light y"></span>
+            <span class="qm-light g"></span>
+          </div>
+          <div class="qm-url-pill">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span>quizmaster.ceeras.in / math-101</span>
+          </div>
+          <div class="qm-status-pill" id="statusPill">
+            <span class="qm-status-dot"></span>
+            <span id="statusPillText">14:28 left</span>
+          </div>
+        </div>
+
+        <!-- App Body -->
+        <div class="qm-body">
+          <aside class="qm-sidebar" aria-hidden="true">
+            <div class="qm-side-brand">
+              <span class="qm-side-mark">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </span>
+              <span>Quiz Master</span>
+            </div>
+            <div class="qm-side-item"><span class="qm-side-dot"></span><span class="ss-bar" style="width:52px"></span></div>
+            <div class="qm-side-item is-active">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              <span>Quizzes</span>
+            </div>
+            <div class="qm-side-item"><span class="qm-side-dot"></span><span class="ss-bar" style="width:46px"></span></div>
+            <div class="qm-side-item"><span class="qm-side-dot"></span><span class="ss-bar" style="width:58px"></span></div>
+          </aside>
+
+          <div class="qm-workspace">
+            <div class="qm-main">
+              <div class="qm-head-row">
+                <div class="qm-quiz-title">Mathematics Quiz</div>
+                <div class="qm-progress-wrap">
+                  <div class="qm-progress-track">
+                    <div class="qm-progress-fill" id="progressFill"></div>
+                  </div>
+                  <span id="progressText">9/10</span>
+                </div>
+              </div>
+
+              <div class="qm-rounds-row">
+                <div class="qm-rounds">
+                  <span class="qm-round-pill is-active">Round 1</span>
+                  <span class="qm-round-pill">Round 2</span>
+                  <span class="qm-round-pill">Round 3</span>
+                </div>
+              </div>
+
+              <div class="qm-q-card">
+                <div class="qm-q-text">Q5. What is the value of x in the equation 2x + 5 = 15?</div>
+                <div class="qm-options">
+                  <div class="qm-opt" id="optA"><span class="qm-opt-key">A</span><span>x = 3</span></div>
+                  <div class="qm-opt" id="optB"><span class="qm-opt-key">B</span><span>x = 5</span></div>
+                  <div class="qm-opt" id="optC"><span class="qm-opt-key">C</span><span>x = 7</span></div>
+                  <div class="qm-opt" id="optD"><span class="qm-opt-key">D</span><span>x = 10</span></div>
+                </div>
+
+                <div class="qm-actions">
+                  <div class="qm-btn-ghost" id="btnReview">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+                    <span id="reviewBtnText">Clear flag (Q8)</span>
+                  </div>
+                  <div class="qm-btn-submit" id="btnSubmit">
+                    <span class="qm-spinner-slot" aria-hidden="true">
+                      <svg class="qm-spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+                    </span>
+                    <span id="submitBtnText">Submit Quiz</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Question Overview Grid -->
+            <div class="qm-overview">
+              <div class="qm-overview-title">Overview</div>
+              <div class="qm-grid" id="qGrid">
+                <div class="qm-cell is-answered">1</div>
+                <div class="qm-cell is-answered">2</div>
+                <div class="qm-cell is-answered">3</div>
+                <div class="qm-cell is-answered">4</div>
+                <div class="qm-cell is-current" id="cell5">5</div>
+                <div class="qm-cell is-answered">6</div>
+                <div class="qm-cell is-answered">7</div>
+                <div class="qm-cell is-review" id="cell8">8</div>
+                <div class="qm-cell is-answered">9</div>
+                <div class="qm-cell is-answered">10</div>
+              </div>
+              <div class="qm-legend">
+                <div class="qm-leg-row">
+                  <span class="qm-leg-left"><span class="qm-leg-dot ans"></span>Answered</span>
+                  <span id="legAns">8</span>
+                </div>
+                <div class="qm-leg-row">
+                  <span class="qm-leg-left"><span class="qm-leg-dot rev"></span>Review</span>
+                  <span id="legRev">1</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- macOS Pointer Cursor -->
+      <div class="ss-cursor" id="ssCursor" data-kind="arrow" aria-hidden="true">
+        <div class="ss-cursor-inner">
+          <svg class="ss-cursor-svg ss-cursor-arrow" width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M5.5 3.2L18.8 14.3L12.7 14.9L15.6 20.6L13.1 21.8L10.2 16.1L5.8 19.6L5.5 3.2Z" fill="#111111" stroke="#FFFFFF" stroke-width="1.6" stroke-linejoin="round"/>
+          </svg>
+          <svg class="ss-cursor-svg ss-cursor-hand" width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M10 3.5C10 2.7 10.7 2 11.5 2C12.3 2 13 2.7 13 3.5V10H13.8C14.6 10 15.2 10.6 15.2 11.4V11.8H16C16.8 11.8 17.4 12.4 17.4 13.2V13.6H18.1C18.9 13.6 19.5 14.2 19.5 15V17.4C19.5 20.1 17.3 22 14.5 22H11.4C9.2 22 7.5 20.8 6.4 18.8L4.5 15.2C4.1 14.5 4.4 13.6 5.1 13.2C5.8 12.8 6.7 13.1 7.1 13.8L8.5 16V12.5H10V3.5Z" fill="#FFFFFF" stroke="#111111" stroke-width="1.5" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* 1. Bayer 8x8 Ordered Dither Backdrop (matching portfolio-dither-grid.html) */
+      const BAYER_8 = [
+        [0, 32, 8, 40, 2, 34, 10, 42],
+        [48, 16, 56, 24, 50, 18, 58, 26],
+        [12, 44, 4, 36, 14, 46, 6, 38],
+        [60, 28, 52, 20, 62, 30, 54, 22],
+        [3, 35, 11, 43, 1, 33, 9, 41],
+        [51, 19, 59, 27, 49, 17, 57, 25],
+        [15, 47, 7, 39, 13, 45, 5, 37],
+        [63, 31, 55, 23, 61, 29, 53, 21]
+      ];
+
+      const stage = document.getElementById("ditherStage");
+      const canvas = document.getElementById("ditherCanvas");
+      const scaler = document.getElementById("shotScaler");
+
+      function drawDither() {
+        const rect = stage.getBoundingClientRect();
+        const px = 3;
+        const w = Math.max(48, Math.ceil(rect.width / px));
+        const h = Math.max(36, Math.ceil(rect.height / px));
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+
+        ctx.fillStyle = "#0b1915";
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = "#1c5a46";
+
+        for (let y = 0; y < h; y++) {
+          const ny = (y / h) * 2 - 1;
+          for (let x = 0; x < w; x++) {
+            const nx = (x / w) * 2 - 1;
+            const dist = Math.sqrt(nx * nx * 0.95 + ny * ny * 1.15);
+            const wave = Math.sin(nx * 2.4 + ny * 1.8) * 0.08 + Math.cos(nx * 1.9 - ny * 2.4) * 0.065;
+            const density = Math.max(0.06, Math.min(0.9, (dist - 0.14) * 0.72 + wave));
+            const threshold = (BAYER_8[y & 7][x & 7] + 0.5) / 64;
+            if (density > threshold) ctx.fillRect(x, y, 1, 1);
+          }
+        }
+      }
+
+      function updateScale() {
+        const rect = stage.getBoundingClientRect();
+        const scale = Math.min(rect.width / 860, rect.height / 500, 1.12);
+        scaler.style.transform = `scale(${Math.max(0.32, scale).toFixed(4)})`;
+      }
+
+      let resizeTimer = null;
+      window.addEventListener("resize", () => {
+        updateScale();
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(drawDither, 80);
+      });
+
+      /* 2. Quiet Looping Product Shot Animation (No Dev Controls, No Result Satellite) */
+      const optB = document.getElementById("optB");
+      const btnReview = document.getElementById("btnReview");
+      const reviewBtnText = document.getElementById("reviewBtnText");
+      const btnSubmit = document.getElementById("btnSubmit");
+      const submitBtnText = document.getElementById("submitBtnText");
+      const cell5 = document.getElementById("cell5");
+      const cell8 = document.getElementById("cell8");
+      const legAns = document.getElementById("legAns");
+      const legRev = document.getElementById("legRev");
+      const progressFill = document.getElementById("progressFill");
+      const progressText = document.getElementById("progressText");
+      const statusPill = document.getElementById("statusPill");
+      const statusPillText = document.getElementById("statusPillText");
+      const ssCursor = document.getElementById("ssCursor");
+
+      function measureTarget(el, fx = 0.78, fy = 0.58) {
+        const sRect = scaler.getBoundingClientRect();
+        const eRect = el.getBoundingClientRect();
+        const scale = sRect.width / 860 || 1;
+        return {
+          x: (eRect.left - sRect.left) / scale + (eRect.width / scale) * fx,
+          y: (eRect.top - sRect.top) / scale + (eRect.height / scale) * fy
+        };
+      }
+
+      function moveCursor(x, y, kind = "arrow") {
+        ssCursor.dataset.kind = kind;
+        ssCursor.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`;
+      }
+
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+      async function clickEl(el, fx = 0.78, fy = 0.58) {
+        const pt = measureTarget(el, fx, fy);
+        moveCursor(pt.x, pt.y, "hand");
+        await wait(700);
+        ssCursor.classList.add("is-pressing");
+        el.classList.add("is-pressed");
+        await wait(125);
+        ssCursor.classList.remove("is-pressing");
+        el.classList.remove("is-pressed");
+      }
+
+      function resetState() {
+        optB.classList.remove("is-selected");
+        cell5.className = "qm-cell is-current";
+        cell8.className = "qm-cell is-review";
+        legAns.textContent = "8";
+        legRev.textContent = "1";
+        progressFill.style.width = "80%";
+        progressText.textContent = "8/10";
+        btnReview.classList.remove("is-cleared");
+        reviewBtnText.textContent = "Clear flag (Q8)";
+        btnSubmit.classList.remove("is-submitting", "is-done");
+        submitBtnText.textContent = "Submit Quiz";
+        statusPill.classList.remove("is-done");
+        statusPillText.textContent = "14:28 left";
+      }
+
+      async function loop() {
+        while (true) {
+          resetState();
+          moveCursor(560, 165, "arrow");
+          await wait(900);
+
+          // Beat 1: Select option B (x = 5)
+          await clickEl(optB, 0.76, 0.55);
+          optB.classList.add("is-selected");
+          cell5.className = "qm-cell is-answered is-current";
+          legAns.textContent = "9";
+          progressFill.style.width = "90%";
+          progressText.textContent = "9/10";
+          await wait(1100);
+
+          // Beat 2: Clear Q8 review flag
+          await clickEl(btnReview, 0.78, 0.56);
+          btnReview.classList.add("is-cleared");
+          reviewBtnText.textContent = "All reviewed";
+          cell8.className = "qm-cell is-answered";
+          legAns.textContent = "10";
+          legRev.textContent = "0";
+          progressFill.style.width = "100%";
+          progressText.textContent = "10/10";
+          await wait(1050);
+
+          // Beat 3: Submit Quiz in-place
+          await clickEl(btnSubmit, 0.76, 0.56);
+          btnSubmit.classList.add("is-submitting");
+          submitBtnText.textContent = "Submitting";
+          moveCursor(640, 295, "arrow");
+          await wait(780);
+
+          btnSubmit.classList.remove("is-submitting");
+          btnSubmit.classList.add("is-done");
+          submitBtnText.textContent = "✓ Submitted";
+          statusPill.classList.add("is-done");
+          statusPillText.textContent = "10/10 Saved";
+          await wait(2200);
+        }
+      }
+
+      const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.addEventListener("load", () => {
+        drawDither();
+        updateScale();
+        if (reduced) {
+          optB.classList.add("is-selected");
+          cell5.className = "qm-cell is-answered is-current";
+          cell8.className = "qm-cell is-answered";
+          legAns.textContent = "10";
+          legRev.textContent = "0";
+          progressFill.style.width = "100%";
+          progressText.textContent = "10/10";
+          btnReview.classList.add("is-cleared");
+          reviewBtnText.textContent = "All reviewed";
+          btnSubmit.classList.add("is-done");
+          submitBtnText.textContent = "✓ Submitted";
+          statusPill.classList.add("is-done");
+          statusPillText.textContent = "10/10 Saved";
+        } else {
+          loop();
+        }
+      });
+
+      drawDither();
+      updateScale();
+    })();
+  </script>
+</body>
+</html>

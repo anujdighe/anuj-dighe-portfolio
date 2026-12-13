@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, Download } from 'lucide-react';
 import { CASE_STUDIES, RESUME_CONTENT } from '../../data/portfolioData';
 import { ensureAudioCtx, isSoundEnabled, playHoverTick, playSheetSlide, playTileOpen } from '../../engines/audioEngine';
 import PayrollFigure from '../ui/PayrollFigure';
+import QuizMasterFigure from '../ui/QuizMasterFigure';
 import './caseStudySheet.css';
 
 /* Subtle mechanical Esc keycap tap synced to portfolio global sound toggle */
@@ -59,12 +60,53 @@ function SquidlyLogo() {
   );
 }
 
+/* Built-in Ceeras IT SVG mark */
+function CeerasLogo() {
+  return (
+    <svg viewBox="0 0 28 28" width="28" height="28" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="ceeras_mark_bg" x1="0" y1="0" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#154684" />
+          <stop offset="100%" stopColor="#0F7E7C" />
+        </linearGradient>
+      </defs>
+      <rect width="28" height="28" rx="7" fill="url(#ceeras_mark_bg)" />
+      <path
+        d="M18.6 10.3C17.6 8.9 16 8.1 14.1 8.1C10.7 8.1 8.2 10.6 8.2 14C8.2 17.4 10.7 19.9 14.1 19.9C16 19.9 17.6 19.1 18.6 17.7"
+        stroke="#F4F8FA"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+      />
+      <circle cx="19.2" cy="14" r="1.5" fill="#6EE7B7" />
+    </svg>
+  );
+}
+
+/* Render simple **bold**, *italic*, and `code` inline tokens safely */
+function renderInlineText(text) {
+  if (typeof text !== 'string') return text;
+  const parts = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)/g);
+  return parts.map((part, idx) => {
+    if (part.startsWith('**') && part.endsWith('**')) {
+      return <strong key={idx}>{part.slice(2, -2)}</strong>;
+    }
+    if (part.startsWith('*') && part.endsWith('*')) {
+      return <em key={idx}>{part.slice(1, -1)}</em>;
+    }
+    if (part.startsWith('`') && part.endsWith('`')) {
+      return <code key={idx}>{part.slice(1, -1)}</code>;
+    }
+    return part;
+  });
+}
+
 /* Normalize ANY case study (editorial or legacy portfolioData.js entry) into one uniform editorial shape */
 function normalizeCaseStudy(activeId, raw) {
   if (!raw) return null;
 
   const isSociolinq = activeId === 'hrms-ds' || activeId === 'payroll' || (raw.kicker || '').toLowerCase().includes('sociolinq');
   const isSquidly = activeId === 'squidly';
+  const isCeeras = activeId === 'quiz-master';
   const kickerParts = (raw.kicker || '').split('·').map((s) => s.trim());
 
   const company = raw.company || (isSociolinq ? 'SociolinQ Technologies' : kickerParts[0] || 'Case Study');
@@ -123,12 +165,15 @@ function normalizeCaseStudy(activeId, raw) {
       sections = raw.sections.map((s, i) => ({
         id: s.id || `sec-${i + 1}`,
         tocLabel: s.tocLabel || s.heading,
+        eyebrow: s.eyebrow,
         heading: s.heading,
         paragraphs: s.paragraphs || [],
         bullets: s.bullets,
         specChips: s.specChips,
         phoneStage: s.phoneStage,
         mediaTone: s.mediaTone,
+        quizVisual: s.quizVisual,
+        visualBeforeCopy: s.visualBeforeCopy,
         image: s.image,
         imageAlt: s.imageAlt || s.heading,
         caption: s.caption || s.imageAlt,
@@ -186,6 +231,7 @@ function normalizeCaseStudy(activeId, raw) {
     displayTitle,
     isSociolinq,
     isSquidly,
+    isCeeras,
     logoText: raw.logoText || company.slice(0, 2).toUpperCase(),
     metaGroups,
     sections,
@@ -517,6 +563,8 @@ export default function CaseStudySheet({ activeId, onClose, onSelectCase }) {
                         <SociolinqLogo />
                       ) : !isResume && study?.isSquidly ? (
                         <SquidlyLogo />
+                      ) : !isResume && study?.isCeeras ? (
+                        <CeerasLogo />
                       ) : (
                         <span className="cs-logo-fallback">{isResume ? 'AD' : study?.logoText}</span>
                       )}
@@ -665,6 +713,10 @@ export default function CaseStudySheet({ activeId, onClose, onSelectCase }) {
 
                         {sec.visual && <PayrollFigure kind={sec.visual} />}
 
+                        {sec.quizVisual && sec.visualBeforeCopy && (
+                          <QuizMasterFigure kind={sec.quizVisual} onZoom={setLightbox} />
+                        )}
+
                         {sec.phoneStage && (
                           <div className="cs-media-full has-phone-stage">
                             <div
@@ -715,9 +767,10 @@ export default function CaseStudySheet({ activeId, onClose, onSelectCase }) {
                         )}
 
                         <div className="cs-copy">
+                          {sec.eyebrow && <span className="cs-sec-eyebrow">{sec.eyebrow}</span>}
                           {sec.heading && <h2>{sec.heading}</h2>}
                           {sec.paragraphs?.map((p, i) => (
-                            <p key={i}>{p}</p>
+                            <p key={i}>{renderInlineText(p)}</p>
                           ))}
                           {sec.specChips && sec.specChips.length > 0 && (
                             <div className="cs-spec-strip">
@@ -736,6 +789,10 @@ export default function CaseStudySheet({ activeId, onClose, onSelectCase }) {
                             </ul>
                           )}
                         </div>
+
+                        {sec.quizVisual && !sec.visualBeforeCopy && (
+                          <QuizMasterFigure kind={sec.quizVisual} onZoom={setLightbox} />
+                        )}
                       </section>
                     ))}
 
