@@ -36,13 +36,16 @@ export default function App() {
   useGridStarProximity();
 
   useEffect(() => {
+    // Keep the living meadow (Kuro, grass, fireflies) asleep while the loader runs.
+    // It should only come alive once the loader has finished revealing the site.
+    if (!loaderDone) return undefined;
     const controller = mountHeroMeadow();
     meadowRef.current = controller;
     return () => {
       controller.destroy();
       meadowRef.current = null;
     };
-  }, []);
+  }, [loaderDone]);
 
   const prevCaseRef = useRef(null);
   useEffect(() => {
@@ -109,6 +112,7 @@ export default function App() {
           onCopyEmail={handleCopyEmail}
           theme={theme}
           onToggleTheme={toggleTheme}
+          enabled={loaderDone}
         />
       </main>
 

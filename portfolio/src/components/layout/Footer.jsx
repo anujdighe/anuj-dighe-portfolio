@@ -15,7 +15,7 @@ function GridNode({ position }) {
   );
 }
 
-export default function Footer({ emailCopied, onCopyEmail, theme = 'dark', onToggleTheme, idSuffix = '' }) {
+export default function Footer({ emailCopied, onCopyEmail, theme = 'dark', onToggleTheme, idSuffix = '', enabled = true }) {
   const stageRef = useRef(null);
   const layerDayRef = useRef(null);
   const layerNightRef = useRef(null);
@@ -34,6 +34,8 @@ export default function Footer({ emailCopied, onCopyEmail, theme = 'dark', onTog
      Living meadow controller (canvas, grass physics, celestial sweep)
      -------------------------------------------------------------------- */
   useEffect(() => {
+    // Stay dormant until the loader hands over, so no meadow animation runs behind it.
+    if (!enabled) return undefined;
     const engine = mountFooterMeadow({
       stage: stageRef.current,
       layerDay: layerDayRef.current,
@@ -55,7 +57,7 @@ export default function Footer({ emailCopied, onCopyEmail, theme = 'dark', onTog
     // Theme is handled by the dedicated effect below so the scene is only
     // mounted once across the page's lifetime.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [enabled]);
 
   useEffect(() => {
     const previous = prevThemeRef.current;
