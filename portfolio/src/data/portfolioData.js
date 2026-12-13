@@ -107,7 +107,7 @@ export const STACK_TOOLS = [
   { name: 'OpenCode', slug: 'opencode', role: 'AI coding agent', glow: 'rgba(243, 239, 232, 0.13)', invertDark: true },
   { name: 'ChatGPT', slug: 'openai', role: 'Ideation & flows', glow: 'rgba(16, 163, 127, 0.16)', invertDark: true },
   { name: 'Notion', slug: 'notion', role: 'Design docs', glow: 'rgba(243, 239, 232, 0.12)' },
-  { name: 'Claude', slug: 'claude', role: 'Claude Code & MCP', glow: 'rgba(217, 119, 87, 0.15)' },
+  { name: 'Claude', slug: 'claude', role: 'Claude Code', glow: 'rgba(217, 119, 87, 0.15)' },
   { name: 'Gemini', slug: 'gemini', role: 'AI prototyping', glow: 'rgba(138, 180, 248, 0.16)' },
   { name: 'GitHub', slug: 'github', role: 'Code & shipping', glow: 'rgba(243, 239, 232, 0.12)', invertDark: true },
 ];
@@ -163,7 +163,7 @@ export const CASE_STUDIES = {
             { label: 'Role', pills: ['Product designer'] },
             { label: 'Year', pills: ['2025–26'] },
             { label: 'Project type', pills: ['Design system', 'UI audit', 'Design engineering'] },
-            { label: 'Tools', pills: ['Figma', 'Storybook', 'Claude Code', 'Figma MCP'] }
+            { label: 'Tools', pills: ['Figma', 'Storybook', 'Claude Code'] }
           ],
           sections: [
             {
@@ -213,14 +213,12 @@ export const CASE_STUDIES = {
             },
             {
               id: 'sec-code',
-              tocLabel: 'Living in code',
-              heading: 'A system that lives in code too',
-              image: './assets/cs_sociolinq_code.webp',
-              imageAlt: 'SociolinQ HRMS Storybook and Figma design library alignment',
-              caption: 'Figma library aligned with internal Storybook via Claude Code and Figma MCP',
+              tocLabel: 'Storybook',
+              heading: 'The system as a working Storybook',
+              liveEmbedUrl: './demos/hrms.html',
               paragraphs: [
-                'Beyond Figma documentation, I used Claude Code and Figma MCP to audit parity and align the library with an internal Storybook reference.',
-                'Components can be inspected identically in both Figma and code, removing translation drift at handoff.'
+                'The design system is not only documented in Figma. The type steps, semantic tokens, and button rules are built as working Storybook components, so the system exists in code as well as on the canvas.',
+                'Designers and engineers inspect the same component with the same tokens and states, which keeps what ships aligned with what was designed.'
               ]
             },
             {

@@ -6,7 +6,7 @@ export const EXPERIENCE_ROWS = [
     year: 'May 2026 — Present',
     bullets: [
       'Designed the payroll and shift management modules for the HRMS, including the tax section with EPF and ESIC compliance tabs, plus attendance, timesheet, leave, and document management.',
-      'Use Claude Code with Figma MCP to turn designs into working screens, then fix UI/UX issues before handing over to developers.',
+      'Use Claude Code to turn designs into working screens, then fix UI/UX issues before handing over to developers.',
       'Wrote a design guide in Notion covering fonts, colors, and components that developers use every day.',
     ],
   },

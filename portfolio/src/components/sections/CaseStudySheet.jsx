@@ -98,6 +98,7 @@ function normalizeCaseStudy(activeId, raw) {
           imageAlt: s.imageAlt || s.heading,
           caption: s.caption || s.imageAlt,
           visual: s.visual,
+          liveEmbedUrl: s.liveEmbedUrl,
         });
       });
     } else {
@@ -111,6 +112,7 @@ function normalizeCaseStudy(activeId, raw) {
         imageAlt: s.imageAlt || s.heading,
         caption: s.caption || s.imageAlt,
         visual: s.visual,
+        liveEmbedUrl: s.liveEmbedUrl,
       }));
     }
   } else {

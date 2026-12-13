@@ -509,7 +509,7 @@ html[data-theme="light"] .cs-back-cursor[data-detached="true"] {
   aspect-ratio: 16 / 10;
   border: none;
   display: block;
-  background: #07090e;
+  background: var(--cs-img-bg);
 }
 
 .cs-copy {

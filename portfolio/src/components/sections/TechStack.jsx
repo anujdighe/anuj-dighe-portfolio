@@ -12,7 +12,7 @@ const STACK_NOTES = [
   'OpenCode — Terminal AI agent for prototyping & UI polish',
   'ChatGPT — UX copy, edge-case mapping & rapid ideation',
   'Notion — Design guides, tokens & developer handoff docs',
-  'Claude — Claude Code & Figma MCP design-to-code workflows',
+  'Claude — Claude Code design-to-code workflows',
   'Gemini — Creative prototyping & research synthesis',
   'GitHub — Version control, PR reviews & deployments',
 ];
