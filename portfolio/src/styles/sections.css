@@ -3912,6 +3912,9 @@
     min-height: 300px;
     border-radius: 12px;
   }
+  .dither-stage.has-demo {
+    min-height: 380px;
+  }
   .dither-stage.is-mobile-shot {
     aspect-ratio: 4 / 5;
     min-height: 440px;

@@ -86,9 +86,9 @@ export default function SelectedWork({ onSelectCase, onSelectExperiment, isOverl
       }}
     >
       <div
-        className={`dither-stage${item.dither ? '' : ' is-plain'}${
-          item.mobileShot ? ' is-mobile-shot' : ''
-        }`}
+        className={`dither-stage${item.demo ? ' has-demo' : ''}${
+          item.dither ? '' : ' is-plain'
+        }${item.mobileShot ? ' is-mobile-shot' : ''}`}
       >
         {item.dither && <DitherCanvas id={item.id} />}
         <div className="stage-vignette" aria-hidden="true" />
