@@ -3751,3 +3751,174 @@
   }
 }
 
+
+/* ============================================================
+   DITHER PRODUCT-SHOT CARDS (single-column work grid)
+   Card + stage styling ported from the dither product-shot reference.
+   ============================================================ */
+.work-grid {
+  display: flex;
+  flex-direction: column;
+}
+
+.project-card {
+  padding: 32px 28px 36px;
+  gap: 20px;
+  background: transparent;
+  overflow: hidden;
+}
+.project-card:hover {
+  background: transparent;
+}
+/* Old spotlight wash is replaced by the stage border lift */
+.project-card::after {
+  display: none;
+}
+
+.dither-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  min-height: 420px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  isolation: isolate;
+  background: var(--bg-subtle);
+  transition: border-color 220ms var(--ease-out);
+}
+.project-card:hover .dither-stage {
+  border-color: color-mix(in srgb, var(--ink) 26%, transparent);
+}
+.dither-stage.is-mobile-shot {
+  aspect-ratio: 16 / 10.5;
+  min-height: 460px;
+}
+
+.dither-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.stage-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 72% 72% at 50% 50%,
+    rgba(255, 255, 255, 0.08) 0%,
+    rgba(8, 9, 12, 0.14) 100%
+  );
+}
+
+.project-shot {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6.5% 8%;
+}
+.project-shot img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 10px;
+  box-shadow: 0 26px 56px -22px rgba(0, 0, 0, 0.5);
+  transition: transform 0.7s var(--ease);
+}
+.project-card:hover .project-shot img {
+  transform: translateY(-3px) scale(1.012);
+}
+
+/* No dither recipe yet: project shot fills the stage until the background arrives */
+.dither-stage.is-plain .project-shot {
+  padding: 0;
+}
+.dither-stage.is-plain .project-shot img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
+  border-radius: 0;
+  box-shadow: none;
+}
+.dither-stage.is-plain .stage-vignette {
+  background: linear-gradient(180deg, transparent 62%, rgba(6, 8, 13, 0.36) 100%);
+  opacity: 0.55;
+}
+
+/* Editorial copy below stage */
+.project-meta {
+  padding: 0 2px;
+  gap: 20px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+.project-meta-left {
+  gap: 6px;
+  max-width: 640px;
+}
+.project-kicker {
+  gap: 8px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+.project-title {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+.project-desc {
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+@media (max-width: 720px) {
+  .project-card {
+    padding: 22px 16px 26px;
+    gap: 16px;
+  }
+  .dither-stage {
+    aspect-ratio: 4 / 3;
+    min-height: 300px;
+    border-radius: 12px;
+  }
+  .dither-stage.is-mobile-shot {
+    aspect-ratio: 4 / 5;
+    min-height: 440px;
+  }
+  .project-shot {
+    padding: 5% 6%;
+  }
+  .project-title {
+    font-size: 19px;
+  }
+  .project-meta {
+    padding: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .project-meta-right {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+  }
+}

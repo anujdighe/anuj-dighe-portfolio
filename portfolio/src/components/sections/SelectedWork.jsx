@@ -4,6 +4,7 @@ import { WORK_GROUPS } from '../../data/portfolioData';
 import { playTileOpen } from '../../engines/audioEngine';
 import { EASE, DURATION, VIEWPORT_ONCE } from '../../theme/motion';
 import { useWorkCursor } from '../../hooks/useWorkCursor';
+import DitherCanvas from '../ui/DitherCanvas';
 import FloatingCursor from '../ui/FloatingCursor';
 
 const FILTERS = [
@@ -49,13 +50,6 @@ export default function SelectedWork({ onSelectCase, onSelectExperiment, isOverl
   const showWork = activeFilter === 'all' || activeFilter === 'work';
   const showExperiments = activeFilter === 'all' || activeFilter === 'experiments';
 
-  const handleCardSpotlight = (e) => {
-    if (e.pointerType === 'touch') return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty('--mx', `${(e.clientX - rect.left).toFixed(1)}px`);
-    e.currentTarget.style.setProperty('--my', `${(e.clientY - rect.top).toFixed(1)}px`);
-  };
-
   const handleOpenItem = (item) => {
     hideCursor();
     // Each tile lands on its own pentatonic note (01 → G4, 02 → A4, ...).
@@ -82,7 +76,6 @@ export default function SelectedWork({ onSelectCase, onSelectExperiment, isOverl
       whileInView={{ opacity: 1, y: 0 }}
       viewport={VIEWPORT_ONCE}
       transition={{ duration: DURATION.reveal, ease: EASE.out }}
-      onPointerMove={handleCardSpotlight}
       onClick={() => handleOpenItem(item)}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
@@ -91,8 +84,16 @@ export default function SelectedWork({ onSelectCase, onSelectExperiment, isOverl
         }
       }}
     >
-      <div className="project-media">
-        <img src={item.image} alt={item.imageAlt} loading="lazy" />
+      <div
+        className={`dither-stage${item.dither ? '' : ' is-plain'}${
+          item.mobileShot ? ' is-mobile-shot' : ''
+        }`}
+      >
+        {item.dither && <DitherCanvas id={item.id} />}
+        <div className="stage-vignette" aria-hidden="true" />
+        <div className="project-shot">
+          <img src={item.image} alt={item.imageAlt} loading="lazy" />
+        </div>
       </div>
       <div className="project-meta">
         <div className="project-meta-left">
@@ -164,9 +165,7 @@ export default function SelectedWork({ onSelectCase, onSelectExperiment, isOverl
         <section className="grid-band" id="workGridBand" aria-label="Professional case studies">
           <div className="grid-cell">
             <div className="work-grid" id="workGrid">
-              <div className="work-bento-pair" data-group="sociolinq" style={{ borderBottom: 'none' }}>
-                {WORK_GROUPS.sociolinq.map((item) => renderCard(item, false))}
-              </div>
+              {WORK_GROUPS.sociolinq.map((item) => renderCard(item, false))}
             </div>
           </div>
         </section>

@@ -13,6 +13,7 @@ export const WORK_GROUPS = {
       metric: '18+ → 6 type steps · 32 tokens',
       image: './assets/proj_hrms.webp',
       imageAlt: 'Studio photograph of a dark laptop displaying the SociolinQ B2B HRMS design system tokens and component grid',
+      dither: true,
     },
     {
       id: 'payroll',
@@ -25,6 +26,7 @@ export const WORK_GROUPS = {
       metric: 'Enterprise Web App',
       image: './assets/proj_payroll.webp',
       imageAlt: 'Studio photograph of an ultra-thin display showing an enterprise shift scheduling and payroll timeline dashboard',
+      dither: true,
     },
   ],
   standalone: [
@@ -51,6 +53,8 @@ export const WORK_GROUPS = {
       metric: 'iOS & Android · End-to-End',
       image: './assets/proj_squidly.webp',
       imageAlt: 'Studio photograph of two dark smartphones showing the Squidly mobile budgeting and expense tracker app',
+      dither: true,
+      mobileShot: true,
     },
     {
       id: 'ai-studio',
