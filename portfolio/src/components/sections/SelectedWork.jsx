@@ -113,16 +113,10 @@ export default function SelectedWork({ onSelectCase, onSelectExperiment, isOverl
       <div className="project-meta">
         <div className="project-meta-left">
           <div className="project-kicker">
-            <span className="project-idx">{item.index}</span>
-            <span>{item.tag}</span>
-            <span>·</span>
             <span>{item.org}</span>
           </div>
           <h3 className="project-title">{item.title}</h3>
           <p className="project-desc">{item.desc}</p>
-        </div>
-        <div className="project-meta-right">
-          <span className="project-metric">{item.metric}</span>
         </div>
       </div>
     </motion.article>

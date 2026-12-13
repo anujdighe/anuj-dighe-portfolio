@@ -44,11 +44,27 @@ function SociolinqLogo() {
   );
 }
 
+/* Built-in Squidly SVG mark */
+function SquidlyLogo() {
+  return (
+    <svg viewBox="0 0 28 28" width="28" height="28" fill="none" aria-hidden="true">
+      <rect width="28" height="28" rx="7" fill="#603F97" />
+      <path
+        d="M14 6.5C10.7 6.5 8.5 9.1 8.5 12.2C8.5 14.3 9.6 15.8 10.2 16.5L8.6 20.5C8.4 21 9 21.4 9.4 21.1L11.8 19.2L13.4 21.3C13.7 21.7 14.3 21.7 14.6 21.3L16.2 19.2L18.6 21.1C19 21.4 19.6 21 19.4 20.5L17.8 16.5C18.4 15.8 19.5 14.3 19.5 12.2C19.5 9.1 17.3 6.5 14 6.5Z"
+        fill="#F2ECFF"
+      />
+      <circle cx="11.9" cy="12.2" r="1.25" fill="#4C2F7D" />
+      <circle cx="16.1" cy="12.2" r="1.25" fill="#4C2F7D" />
+    </svg>
+  );
+}
+
 /* Normalize ANY case study (editorial or legacy portfolioData.js entry) into one uniform editorial shape */
 function normalizeCaseStudy(activeId, raw) {
   if (!raw) return null;
 
   const isSociolinq = activeId === 'hrms-ds' || activeId === 'payroll' || (raw.kicker || '').toLowerCase().includes('sociolinq');
+  const isSquidly = activeId === 'squidly';
   const kickerParts = (raw.kicker || '').split('·').map((s) => s.trim());
 
   const company = raw.company || (isSociolinq ? 'SociolinQ Technologies' : kickerParts[0] || 'Case Study');
@@ -110,6 +126,9 @@ function normalizeCaseStudy(activeId, raw) {
         heading: s.heading,
         paragraphs: s.paragraphs || [],
         bullets: s.bullets,
+        specChips: s.specChips,
+        phoneStage: s.phoneStage,
+        mediaTone: s.mediaTone,
         image: s.image,
         imageAlt: s.imageAlt || s.heading,
         caption: s.caption || s.imageAlt,
@@ -166,6 +185,7 @@ function normalizeCaseStudy(activeId, raw) {
     tagline,
     displayTitle,
     isSociolinq,
+    isSquidly,
     logoText: raw.logoText || company.slice(0, 2).toUpperCase(),
     metaGroups,
     sections,
@@ -495,6 +515,8 @@ export default function CaseStudySheet({ activeId, onClose, onSelectCase }) {
                     <span className="cs-logo-mark">
                       {!isResume && study?.isSociolinq ? (
                         <SociolinqLogo />
+                      ) : !isResume && study?.isSquidly ? (
+                        <SquidlyLogo />
                       ) : (
                         <span className="cs-logo-fallback">{isResume ? 'AD' : study?.logoText}</span>
                       )}
@@ -533,17 +555,17 @@ export default function CaseStudySheet({ activeId, onClose, onSelectCase }) {
                   <a className="cs-domain" href={raw.pdfUrl} download={raw.fileName}>
                     Download PDF
                   </a>
+                ) : study.domainUrl ? (
+                  <a
+                    className="cs-domain"
+                    href={study.domainUrl}
+                    target={study.domainUrl.startsWith('http') ? '_blank' : undefined}
+                    rel={study.domainUrl.startsWith('http') ? 'noopener noreferrer' : undefined}
+                  >
+                    {study.domainLabel}
+                  </a>
                 ) : (
-                  study.domainUrl && (
-                    <a
-                      className="cs-domain"
-                      href={study.domainUrl}
-                      target={study.domainUrl.startsWith('http') ? '_blank' : undefined}
-                      rel={study.domainUrl.startsWith('http') ? 'noopener noreferrer' : undefined}
-                    >
-                      {study.domainLabel}
-                    </a>
-                  )
+                  study.domainLabel && <span className="cs-domain">{study.domainLabel}</span>
                 )}
               </div>
             </aside>
@@ -643,9 +665,33 @@ export default function CaseStudySheet({ activeId, onClose, onSelectCase }) {
 
                         {sec.visual && <PayrollFigure kind={sec.visual} />}
 
+                        {sec.phoneStage && (
+                          <div className="cs-media-full has-phone-stage">
+                            <div
+                              className={`cs-phone-stage${sec.phoneStage.layout === 'pair' ? ' is-pair' : ''}`}
+                            >
+                              {sec.phoneStage.items.map((phone) => (
+                                <figure
+                                  key={phone.src}
+                                  className="cs-phone-card"
+                                  onClick={() =>
+                                    setLightbox({
+                                      src: phone.src,
+                                      alt: phone.alt,
+                                      cap: phone.cap || phone.alt,
+                                    })
+                                  }
+                                >
+                                  <img src={phone.src} alt={phone.alt} loading="lazy" />
+                                </figure>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+
                         {sec.image && (
                           <figure
-                            className="cs-media-full"
+                            className={`cs-media-full${sec.mediaTone === 'farewell' ? ' is-farewell' : ''}`}
                             onClick={() => {
                               setLightbox({
                                 src: sec.image,
@@ -654,9 +700,17 @@ export default function CaseStudySheet({ activeId, onClose, onSelectCase }) {
                               });
                             }}
                           >
-                            <div className="cs-media-inner">
-                              <img src={sec.image} alt={sec.imageAlt || sec.heading} loading="lazy" />
-                            </div>
+                            {sec.mediaTone === 'farewell' ? (
+                              <div className="cs-farewell-inner">
+                                <img src={sec.image} alt={sec.imageAlt || sec.heading} loading="lazy" />
+                              </div>
+                            ) : (
+                              <div
+                                className={`cs-media-inner${sec.mediaTone === 'purple' ? ' is-purple' : ''}`}
+                              >
+                                <img src={sec.image} alt={sec.imageAlt || sec.heading} loading="lazy" />
+                              </div>
+                            )}
                           </figure>
                         )}
 
@@ -665,6 +719,15 @@ export default function CaseStudySheet({ activeId, onClose, onSelectCase }) {
                           {sec.paragraphs?.map((p, i) => (
                             <p key={i}>{p}</p>
                           ))}
+                          {sec.specChips && sec.specChips.length > 0 && (
+                            <div className="cs-spec-strip">
+                              {sec.specChips.map((chip) => (
+                                <span key={chip.label} className="cs-spec-chip">
+                                  <strong>{chip.label}</strong> {chip.value}
+                                </span>
+                              ))}
+                            </div>
+                          )}
                           {sec.bullets && sec.bullets.length > 0 && (
                             <ul className="cs-list">
                               {sec.bullets.map((b, i) => (

@@ -504,6 +504,95 @@ html[data-theme="light"] .cs-back-cursor[data-detached="true"] {
   transform: scale(1.008);
 }
 
+.cs-media-full.has-phone-stage {
+  cursor: default;
+}
+.cs-media-full.has-phone-stage:hover > div img {
+  transform: none;
+}
+.cs-media-inner.is-purple {
+  background: #5e3e91;
+}
+
+/* Multi-Phone Studio Stage (Squidly mobile flows) */
+.cs-phone-stage {
+  width: 100%;
+  border-radius: 8px;
+  background: linear-gradient(155deg, #f3eefc 0%, #eae3f8 100%);
+  padding: 36px 28px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  align-items: start;
+}
+.cs-phone-stage.is-pair {
+  grid-template-columns: repeat(2, minmax(0, 290px));
+  justify-content: center;
+  align-items: start;
+  gap: 32px;
+  background: linear-gradient(155deg, #f6f3fc 0%, #ede8f7 100%);
+}
+.cs-phone-card {
+  border-radius: 22px;
+  background: #ffffff;
+  padding: 6px;
+  box-shadow:
+    0 0 0 1px rgba(96, 63, 151, 0.12),
+    0 20px 40px -16px rgba(48, 28, 86, 0.22);
+  cursor: zoom-in;
+  overflow: hidden;
+  transition: transform 240ms var(--cs-ease), box-shadow 240ms var(--cs-ease);
+}
+.cs-phone-card:hover {
+  transform: translateY(-4px);
+  box-shadow:
+    0 0 0 1px rgba(96, 63, 151, 0.22),
+    0 26px 48px -16px rgba(48, 28, 86, 0.28);
+}
+.cs-phone-card img {
+  width: 100%;
+  height: auto;
+  border-radius: 17px;
+  display: block;
+}
+
+/* Farewell Squid Card */
+.cs-farewell-inner {
+  width: 100%;
+  border-radius: 8px;
+  background: #ffffff;
+  padding: 28px 24px 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.cs-farewell-inner img {
+  width: min(320px, 85%);
+  height: auto;
+  display: block;
+}
+
+/* Subtle Specs Row under Grid */
+.cs-spec-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 8px;
+  margin-top: 4px;
+}
+.cs-spec-chip {
+  font-size: 12px;
+  color: var(--cs-ink-secondary);
+  background: var(--cs-pill-bg);
+  border: 1px solid var(--cs-line);
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+.cs-spec-chip strong {
+  color: var(--cs-ink);
+  font-weight: 500;
+}
+
 .cs-live-embed {
   width: 100%;
   aspect-ratio: 16 / 10;
@@ -679,5 +768,14 @@ html[data-theme="light"] .cs-back-cursor[data-detached="true"] {
   }
   .cs-meta-top {
     gap: 16px 24px;
+  }
+  .cs-phone-stage {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 20px 14px;
+    gap: 12px;
+  }
+  .cs-phone-stage.is-pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
   }
 }

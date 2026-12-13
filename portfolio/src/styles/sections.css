@@ -3762,9 +3762,10 @@
 }
 
 .project-card {
-  padding: 32px 28px 36px;
-  gap: 20px;
+  padding: 0;
+  gap: 0;
   background: transparent;
+  border-bottom: 1px solid var(--line);
   overflow: hidden;
 }
 .project-card:hover {
@@ -3780,9 +3781,10 @@
   width: 100%;
   aspect-ratio: 16 / 10;
   min-height: 420px;
-  border-radius: 16px;
+  border-radius: 0;
   overflow: hidden;
-  border: 1px solid var(--line-strong);
+  border: none;
+  border-bottom: 1px solid var(--line);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3877,7 +3879,7 @@
 
 /* Editorial copy below stage */
 .project-meta {
-  padding: 0 2px;
+  padding: 28px 28px 48px;
   gap: 20px;
   align-items: flex-end;
   flex-wrap: wrap;
@@ -3904,13 +3906,13 @@
 
 @media (max-width: 720px) {
   .project-card {
-    padding: 22px 16px 26px;
-    gap: 16px;
+    padding: 0;
+    gap: 0;
   }
   .dither-stage {
     aspect-ratio: 4 / 3;
     min-height: 300px;
-    border-radius: 12px;
+    border-radius: 0;
   }
   .dither-stage.has-demo {
     min-height: 380px;
@@ -3926,7 +3928,7 @@
     font-size: 19px;
   }
   .project-meta {
-    padding: 0;
+    padding: 20px 16px 34px;
     flex-direction: column;
     align-items: flex-start;
     gap: 12px;
