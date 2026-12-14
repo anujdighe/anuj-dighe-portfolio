@@ -4,18 +4,11 @@
    ========================================================================= */
 
 .meadow-footer {
-  --ease-celestial: cubic-bezier(0.42, 0, 0.22, 1);
-  --wordmark-ink: #f3efe8;
-
   position: relative;
   width: 100%;
   background: var(--bg);
   overflow: hidden;
   transition: background-color 0.9s var(--ease-celestial), border-color 0.65s var(--ease);
-}
-
-html[data-theme="light"] .meadow-footer {
-  --wordmark-ink: #fbfaf6;
 }
 
 .footer-rail {
@@ -33,7 +26,7 @@ html[data-theme="light"] .meadow-footer {
   width: 11px;
   height: 11px;
   pointer-events: none;
-  z-index: 12;
+  z-index: var(--z-star);
   color: var(--node);
   transition: color 0.65s var(--ease);
 }
@@ -76,7 +69,7 @@ html[data-theme="light"] .meadow-footer {
   color: var(--ink);
   width: fit-content;
   cursor: pointer;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
 }
 
 .meadow-footer .footer-brand-lockup:focus-visible {
@@ -101,7 +94,7 @@ html[data-theme="light"] .meadow-footer {
 }
 
 .meadow-footer .footer-tagline {
-  font-size: 13.5px;
+  font-size: var(--text-md);
   line-height: 1.5;
   color: var(--ink-secondary);
   max-width: 320px;
@@ -129,6 +122,27 @@ html[data-theme="light"] .meadow-footer {
   transform: translate(1.5px, -1.5px);
 }
 
+.meadow-footer .btn-outline.social-icon-btn {
+  width: 35px;
+  height: 35px;
+  padding: 0;
+  justify-content: center;
+}
+
+.meadow-footer .btn-outline.social-icon-btn img {
+  width: 16px;
+  height: 16px;
+  display: block;
+  object-fit: contain;
+  opacity: 0.88;
+  transition: transform 160ms var(--ease), opacity 160ms var(--ease);
+}
+
+.meadow-footer .btn-outline.social-icon-btn:hover img {
+  transform: scale(1.08);
+  opacity: 1;
+}
+
 .meadow-footer .btn-outline:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
@@ -144,7 +158,7 @@ html[data-theme="light"] .meadow-footer {
   padding-top: 20px;
   border-top: 1px solid var(--line);
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: var(--text-xs);
   color: var(--ink-muted);
   transition: border-color 0.65s var(--ease);
 }
@@ -174,7 +188,7 @@ html[data-theme="light"] .meadow-footer {
     color-mix(in srgb, var(--bg) 68%, transparent) 38%,
     transparent 100%
   );
-  z-index: 8;
+  z-index: var(--z-8);
   pointer-events: none;
   transition: background 0.9s var(--ease-celestial);
 }
@@ -187,7 +201,7 @@ html[data-theme="light"] .meadow-footer {
   border-left: 1px solid rgba(255, 255, 255, 0.085);
   border-right: 1px solid rgba(255, 255, 255, 0.085);
   pointer-events: none;
-  z-index: 9;
+  z-index: var(--z-9);
 }
 
 html[data-theme="light"] .meadow-footer .meadow-inner-frame {
@@ -215,7 +229,7 @@ html[data-theme="light"] .meadow-footer .meadow-inner-frame {
   inset: 0;
   width: 100%;
   height: 100%;
-  z-index: 4;
+  z-index: var(--z-4);
   pointer-events: none;
 }
 
@@ -223,7 +237,7 @@ html[data-theme="light"] .meadow-footer .meadow-inner-frame {
 .meadow-footer .celestial-orbit-stage {
   position: absolute;
   inset: 0;
-  z-index: 5;
+  z-index: var(--z-5);
   pointer-events: none;
 }
 
@@ -309,7 +323,7 @@ html[data-theme="light"] .meadow-footer .meadow-inner-frame {
 .meadow-footer .wordmark-layer {
   position: absolute;
   inset: 0;
-  z-index: 3;
+  z-index: var(--z-3);
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -323,7 +337,7 @@ html[data-theme="light"] .meadow-footer .meadow-inner-frame {
   align-items: baseline;
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: clamp(6.4rem, 20.5vw, 18.5rem);
+  font-size: var(--text-display-wordmark);
   line-height: 0.86;
   letter-spacing: -0.046em;
   color: var(--wordmark-ink);
@@ -363,7 +377,7 @@ html[data-theme="light"] .meadow-footer .giant-wordmark {
   position: absolute;
   inset: auto 0 0 0;
   height: 54%;
-  z-index: 6;
+  z-index: var(--z-6);
   pointer-events: none;
   overflow: hidden;
 }
@@ -374,7 +388,7 @@ html[data-theme="light"] .meadow-footer .giant-wordmark {
   inset: auto 0 0 0;
   height: 26%;
   background: linear-gradient(to top, rgba(6, 12, 16, 0.62) 0%, transparent 100%);
-  z-index: 3;
+  z-index: var(--z-3);
   transition: background 0.85s var(--ease-celestial);
 }
 
@@ -408,7 +422,7 @@ html[data-theme="light"] .meadow-footer .grass-tuft {
   inset: 0;
   width: 100%;
   height: 100%;
-  z-index: 7;
+  z-index: var(--z-7);
   pointer-events: none;
 }
 
@@ -419,7 +433,7 @@ html[data-theme="light"] .meadow-footer .grass-tuft {
   }
   .meadow-footer .footer-sig-svg { height: 48px; }
   .meadow-footer .meadow-stage { height: clamp(250px, 54vw, 360px); }
-  .meadow-footer .giant-wordmark { font-size: clamp(5.2rem, 24vw, 10rem); }
+  .meadow-footer .giant-wordmark { font-size: var(--text-display-wordmark-sm); }
 }
 
 @media (prefers-reduced-motion: reduce) {

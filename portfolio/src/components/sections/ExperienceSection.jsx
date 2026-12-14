@@ -18,7 +18,7 @@ export default function ExperienceSection() {
         whileInView="visible"
         viewport={VIEWPORT_ONCE}
       >
-        <SectionHeader index="03" title="Experience" meta="2022 — Present" />
+        <SectionHeader title="Experience" meta="2022 — Present" />
         <div className="exp-list" id="expList">
           {EXPERIENCE_ROWS.map((exp, idx) => (
             <AccordionItem

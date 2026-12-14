@@ -6,6 +6,7 @@ export default function Navbar({
   theme,
   soundEnabled,
   activeView,
+  hasOpenOverlay = false,
   onNavigate,
   onToggleSound,
   onToggleTheme,
@@ -19,10 +20,8 @@ export default function Navbar({
           className="brand"
           aria-label="Anuj D. Dighe home"
           onClick={(e) => {
-            if (activeView === 'about') {
-              e.preventDefault();
-              onNavigate('home');
-            }
+            e.preventDefault();
+            onNavigate('home');
           }}
         >
           <SignatureMark playOn="mount" replayOnHover className="brand-sig" />
@@ -33,13 +32,21 @@ export default function Navbar({
             href="#work"
             className={activeView === 'home' ? 'is-active' : ''}
             onClick={(e) => {
-              if (activeView === 'about') {
-                e.preventDefault();
-                onNavigate('home', '#work');
-              }
+              e.preventDefault();
+              onNavigate('home', '#work');
             }}
           >
             Work
+          </a>
+          <a
+            href="#experiments"
+            className={activeView === 'experiments' ? 'is-active' : ''}
+            onClick={(e) => {
+              e.preventDefault();
+              onNavigate('experiments');
+            }}
+          >
+            Experiments
           </a>
           <a
             href="#about"

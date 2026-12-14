@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Download } from 'lucide-react';
-import { CASE_STUDIES, RESUME_CONTENT } from '../../data/portfolioData';
+import { CASE_STUDIES, RESUME_CONTENT, WORK_ITEMS } from '../../data/portfolioData';
 import { ensureAudioCtx, isSoundEnabled, playHoverTick, playSheetSlide, playTileOpen } from '../../engines/audioEngine';
 import PayrollFigure from '../ui/PayrollFigure';
 import QuizMasterFigure from '../ui/QuizMasterFigure';
@@ -225,6 +225,17 @@ function normalizeCaseStudy(activeId, raw) {
       ? 'sociolinq.com'
       : raw.linkText || (domainUrl.startsWith('http') ? domainUrl.replace(/^https?:\/\/(www\.)?/, '').split('/')[0] : ''));
 
+  const workIdx = WORK_ITEMS.findIndex((item) => item.id === activeId);
+  const prevItem = workIdx > 0 ? WORK_ITEMS[workIdx - 1] : null;
+  const nextItem = workIdx >= 0 && workIdx < WORK_ITEMS.length - 1 ? WORK_ITEMS[workIdx + 1] : null;
+
+  const prevCase = prevItem
+    ? { id: prevItem.id, title: prevItem.title, subtitle: prevItem.org }
+    : null;
+  const nextCase = nextItem
+    ? { id: nextItem.id, title: nextItem.title, subtitle: nextItem.org }
+    : raw.nextCase || null;
+
   return {
     company,
     tagline,
@@ -237,7 +248,8 @@ function normalizeCaseStudy(activeId, raw) {
     sections,
     domainUrl,
     domainLabel,
-    nextCase: raw.nextCase,
+    prevCase,
+    nextCase,
   };
 }
 
@@ -796,26 +808,55 @@ export default function CaseStudySheet({ activeId, onClose, onSelectCase }) {
                       </section>
                     ))}
 
-                    {study.nextCase && onSelectCase && (
+                    {(study.prevCase || study.nextCase) && onSelectCase && (
                       <section className="cs-section">
-                        <button
-                          type="button"
-                          className="cs-next-card"
-                          data-ui-sound="custom"
-                          onClick={() => {
-                            playTileOpen(4);
-                            onSelectCase(study.nextCase.id);
-                          }}
+                        <div
+                          className={`cs-pager${
+                            study.prevCase && study.nextCase ? ' has-both' : ' is-single'
+                          }`}
                         >
-                          <div>
-                            <span className="cs-next-kicker">Next case study</span>
-                            <div className="cs-next-title">{study.nextCase.title}</div>
-                            {study.nextCase.subtitle && (
-                              <div className="cs-next-sub">{study.nextCase.subtitle}</div>
-                            )}
-                          </div>
-                          <ArrowRight size={16} strokeWidth={1.8} />
-                        </button>
+                          {study.prevCase && (
+                            <button
+                              type="button"
+                              className="cs-next-card is-prev"
+                              data-ui-sound="custom"
+                              onClick={() => {
+                                playTileOpen(2);
+                                onSelectCase(study.prevCase.id);
+                              }}
+                            >
+                              <div className="cs-pager-copy">
+                                <span className="cs-next-kicker">Previous</span>
+                                <div className="cs-next-title">{study.prevCase.title}</div>
+                                {study.prevCase.subtitle && (
+                                  <div className="cs-next-sub">{study.prevCase.subtitle}</div>
+                                )}
+                              </div>
+                              <ArrowLeft size={20} strokeWidth={1.75} className="cs-pager-arrow" aria-hidden="true" />
+                            </button>
+                          )}
+
+                          {study.nextCase && (
+                            <button
+                              type="button"
+                              className="cs-next-card is-next"
+                              data-ui-sound="custom"
+                              onClick={() => {
+                                playTileOpen(4);
+                                onSelectCase(study.nextCase.id);
+                              }}
+                            >
+                              <div className="cs-pager-copy">
+                                <span className="cs-next-kicker">Next</span>
+                                <div className="cs-next-title">{study.nextCase.title}</div>
+                                {study.nextCase.subtitle && (
+                                  <div className="cs-next-sub">{study.nextCase.subtitle}</div>
+                                )}
+                              </div>
+                              <ArrowRight size={20} strokeWidth={1.75} className="cs-pager-arrow" aria-hidden="true" />
+                            </button>
+                          )}
+                        </div>
                       </section>
                     )}
                   </>

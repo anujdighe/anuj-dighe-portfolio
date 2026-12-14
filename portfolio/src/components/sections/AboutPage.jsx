@@ -25,7 +25,6 @@ export default function AboutPage({
       <section className="grid-band" aria-label="About Header">
         <div className="grid-cell about-header-cell">
           <div className="section-title-group">
-            <span className="section-index">01</span>
             <h1 className="section-heading">About</h1>
           </div>
           <button

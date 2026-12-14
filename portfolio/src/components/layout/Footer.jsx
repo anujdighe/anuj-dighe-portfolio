@@ -110,40 +110,54 @@ export default function Footer({ emailCopied, onCopyEmail, theme = 'dark', onTog
                 href="https://www.linkedin.com/in/anujdighe/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-outline ext-link"
+                className="btn-outline social-icon-btn"
+                aria-label="LinkedIn"
+                title="LinkedIn"
               >
-                <span>LinkedIn</span>
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M7 17 17 7M7 7h10v10" />
-                </svg>
+                <img src="./assets/icon_linkedin.svg" alt="" width="16" height="16" />
               </a>
 
               <a
-                href="https://github.com/plunkerrao21"
+                href="https://github.com/anujdighe"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-outline ext-link"
+                className="btn-outline social-icon-btn"
+                aria-label="GitHub"
+                title="GitHub"
               >
-                <span>GitHub</span>
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M7 17 17 7M7 7h10v10" />
-                </svg>
+                <img
+                  src={isDark ? './assets/icon_github_dark.svg' : './assets/icon_github_light.svg'}
+                  alt=""
+                  width="16"
+                  height="16"
+                />
+              </a>
+
+              <a
+                href="https://www.instagram.com/uxanuj/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-outline social-icon-btn"
+                aria-label="Instagram"
+                title="Instagram"
+              >
+                <img src="./assets/icon_instagram.svg" alt="" width="16" height="16" />
+              </a>
+
+              <a
+                href="https://x.com/Anuj_Dighe"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-outline social-icon-btn"
+                aria-label="X"
+                title="X"
+              >
+                <img
+                  src={isDark ? './assets/icon_x_dark.svg' : './assets/icon_x_light.svg'}
+                  alt=""
+                  width="15"
+                  height="15"
+                />
               </a>
             </div>
           </div>

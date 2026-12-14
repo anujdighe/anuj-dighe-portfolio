@@ -8,6 +8,7 @@ import SelectedWork from './components/sections/SelectedWork';
 import TechStack from './components/sections/TechStack';
 import ExperienceSection from './components/sections/ExperienceSection';
 import AboutPage from './components/sections/AboutPage';
+import ExperimentsPage from './components/sections/ExperimentsPage';
 import CaseStudySheet from './components/sections/CaseStudySheet';
 import ExperimentFullscreen from './components/sections/ExperimentFullscreen';
 import { mountHeroMeadow } from './engines/meadowEngine';
@@ -21,8 +22,14 @@ import { useGridStarProximity } from './hooks/useGridStarProximity';
 
 export default function App() {
   const meadowRef = useRef(null);
-  const [activeView, setActiveView] = useState(() => (window.location.hash === '#about' ? 'about' : 'home'));
-  const [loaderDone, setLoaderDone] = useState(() => window.location.hash === '#about');
+  const [activeView, setActiveView] = useState(() => {
+    if (window.location.hash === '#about') return 'about';
+    if (window.location.hash === '#experiments') return 'experiments';
+    return 'home';
+  });
+  const [loaderDone, setLoaderDone] = useState(
+    () => window.location.hash === '#about' || window.location.hash === '#experiments'
+  );
   const [activeCaseId, setActiveCaseId] = useState(null);
   const [activeExperimentId, setActiveExperimentId] = useState(null);
   const handleLoaderComplete = useCallback(() => setLoaderDone(true), []);
@@ -42,9 +49,30 @@ export default function App() {
   useUiSounds();
 
   useEffect(() => {
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual';
+    }
+    const resetTop = () => {
+      if (window.location.hash !== '#about' && window.location.hash !== '#experiments') {
+        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      }
+    };
+    resetTop();
+    window.addEventListener('load', resetTop, { once: true });
+    window.addEventListener('pageshow', resetTop);
+    return () => {
+      window.removeEventListener('load', resetTop);
+      window.removeEventListener('pageshow', resetTop);
+    };
+  }, []);
+
+  useEffect(() => {
     // Keep the living meadow (Kuro, grass, fireflies) asleep while the loader runs.
     // It should only come alive once the loader has finished revealing the site.
     if (!loaderDone) return undefined;
+    if (activeView === 'home') {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    }
     const controller = mountHeroMeadow();
     meadowRef.current = controller;
     return () => {
@@ -63,8 +91,10 @@ export default function App() {
   }, [activeCaseId]);
 
   const handleNavigate = (view, hash) => {
+    setActiveExperimentId(null);
+    setActiveCaseId(null);
     setActiveView(view);
-    if (view === 'about') {
+    if (view === 'about' || view === 'experiments') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else if (hash) {
       requestAnimationFrame(() => {
@@ -76,31 +106,35 @@ export default function App() {
   };
 
   const handleJumpExperiments = () => {
-    setActiveView('home');
-    requestAnimationFrame(() => {
-      document.querySelector('.filter-tab[data-filter="experiments"]')?.click();
-      document.querySelector('#work')?.scrollIntoView({ behavior: 'smooth' });
-    });
+    handleNavigate('experiments');
   };
 
-  const isOverlayOpen = Boolean(activeCaseId || activeExperimentId || activeView === 'about' || !loaderDone);
+  const isOverlayOpen = Boolean(activeCaseId || activeExperimentId || activeView !== 'home' || !loaderDone);
 
   return (
     <MotionConfig reducedMotion="user">
       <FigmaLoader enabled={!loaderDone} onComplete={handleLoaderComplete} />
-      <div className="scroll-progress" style={{ transform: `scaleX(${scrollProgress})` }} aria-hidden="true" />
+      <div
+        className="scroll-progress"
+        style={{
+          transform: `scaleX(${scrollProgress})`,
+          opacity: activeView === 'experiments' ? 0 : undefined,
+        }}
+        aria-hidden="true"
+      />
 
       <Navbar
         theme={theme}
         soundEnabled={soundEnabled}
         activeView={activeView}
+        hasOpenOverlay={Boolean(activeCaseId || activeExperimentId)}
         onNavigate={handleNavigate}
         onToggleSound={toggleSound}
         onToggleTheme={toggleTheme}
         onOpenResume={handleOpenResume}
       />
 
-      <main id="top" hidden={activeView === 'about'}>
+      <main id="top" hidden={activeView !== 'home'}>
         <HeroMeadow
           onOpenResume={handleOpenResume}
           onCopyEmail={handleCopyEmail}
@@ -111,7 +145,7 @@ export default function App() {
           onSelectCase={setActiveCaseId}
           onSelectExperiment={setActiveExperimentId}
         />
-        <TechStack />
+        <TechStack theme={theme} />
         <ExperienceSection />
         <Footer
           emailCopied={emailCopied}
@@ -123,6 +157,13 @@ export default function App() {
       </main>
 
       <AnimatePresence>
+        {activeView === 'experiments' && (
+          <ExperimentsPage
+            key="experiments-page"
+            isDetailOpen={Boolean(activeCaseId || activeExperimentId)}
+            onSelectExperiment={setActiveExperimentId}
+          />
+        )}
         {activeView === 'about' && (
           <AboutPage
             key="about-page"
