@@ -3695,11 +3695,12 @@
   }
   .dither-stage {
     aspect-ratio: 4 / 3;
-    min-height: 300px;
+    min-height: 260px;
     border-radius: 0;
   }
   .dither-stage.has-demo {
-    min-height: 380px;
+    aspect-ratio: 16 / 10;
+    min-height: 230px;
   }
   .dither-stage.is-mobile-shot {
     aspect-ratio: 4 / 5;
@@ -3899,4 +3900,76 @@
     right: 14px;
     bottom: 18px;
   }
+}
+
+/* Mobile native-scroll Experiments list (replaces infinite canvas on <= 720px) */
+.exp-mobile-page {
+  min-height: calc(100dvh - var(--nav-h));
+  background: var(--bg);
+}
+.exp-mobile-list {
+  display: flex;
+  flex-direction: column;
+}
+.exp-mobile-card {
+  display: flex;
+  flex-direction: column;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+  transition: background-color 180ms var(--ease);
+}
+.exp-mobile-card:last-child {
+  border-bottom: none;
+}
+.exp-mobile-card:active {
+  background: var(--surface-hover);
+}
+.exp-mobile-thumb {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-subtle);
+}
+.exp-mobile-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.exp-mobile-meta {
+  padding: var(--space-4) var(--space-4) var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.exp-mobile-kicker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+.exp-mobile-open {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--ink-secondary);
+}
+.exp-mobile-title {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  color: var(--ink);
+}
+.exp-mobile-desc {
+  font-size: var(--text-base);
+  line-height: 1.5;
+  color: var(--ink-secondary);
 }

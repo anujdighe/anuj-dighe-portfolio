@@ -1014,7 +1014,7 @@ html, body {
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  padding: 20px !important;
+  padding: clamp(10px, 2.8vw, 20px) !important;
 }
 .ss-stage-frame {
   width: 100% !important;
@@ -1280,7 +1280,7 @@ html, body {
 
       /* ---------- Scale-to-fit Stage ---------- */
       function updateScale() {
-        const shouldCompact = window.innerWidth < 520;
+        const shouldCompact = false;
         if (state.isCompact !== shouldCompact) {
           state.isCompact = shouldCompact;
           stageOuter.classList.toggle('is-compact', shouldCompact);

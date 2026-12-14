@@ -27,33 +27,9 @@ export default function AboutPortrait() {
 
   const [activeMood, setActiveMood] = useState<number>(0);
   const [moreOpen, setMoreOpen] = useState<boolean>(false);
-  const [nearViewport, setNearViewport] = useState<boolean>(false);
-
-  // Lazy-init observer: only boot engine & load portrait PNGs when near the viewport
-  useEffect(() => {
-    const el = rootRef.current;
-    if (!el) return;
-    if (typeof IntersectionObserver === "undefined") {
-      setNearViewport(true);
-      return;
-    }
-
-    const lazyObs = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setNearViewport(true);
-          lazyObs.disconnect();
-        }
-      },
-      { rootMargin: "200px 0px" }
-    );
-    lazyObs.observe(el);
-    return () => lazyObs.disconnect();
-  }, []);
 
   // Engine lifecycle (StrictMode-safe) + theme MutationObserver + viewport pause/resume
   useEffect(() => {
-    if (!nearViewport) return;
     const canvas = canvasRef.current;
     const stage = stageRef.current;
     if (!canvas || !stage) return;
@@ -98,7 +74,7 @@ export default function AboutPortrait() {
         engineRef.current = null;
       }
     };
-  }, [nearViewport]);
+  }, []);
 
   const isHiddenActive = !PRIMARY_SET.has(activeMood);
   const moreLabel = moreOpen

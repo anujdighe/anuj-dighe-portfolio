@@ -252,10 +252,10 @@ export function createPortrait({
     grid: 160,
     dotSize: 1.03,
     threshold: 0.15,
-    speed: 0.8,
-    wave: 3.3,
-    scatter: 270,
-    arc: 48,
+    speed: 1.25,
+    wave: 1.15,
+    scatter: 220,
+    arc: 42,
     ripple: true,
     emotions: true,
     headTrack: true,
@@ -268,6 +268,38 @@ export function createPortrait({
   };
 
   const imgBuf = {};
+  const inflight = new Map<string, Promise<any>>();
+  let needsHydrate = false;
+
+  function ensureKey(k: string) {
+    if (imgBuf[k]) return Promise.resolve(imgBuf[k]);
+    if (inflight.has(k)) return inflight.get(k);
+    const p = loadImgData(MAPS[k])
+      .then((data) => {
+        if (!destroyed) imgBuf[k] = data;
+        inflight.delete(k);
+        return data;
+      })
+      .catch(() => {
+        inflight.delete(k);
+        return null;
+      });
+    inflight.set(k, p);
+    return p;
+  }
+
+  async function ensureKeys(keyList: string[], concurrency = 8) {
+    const queue = keyList.filter((k) => MAPS[k] && !imgBuf[k]);
+    if (!queue.length) return;
+    let cursor = 0;
+    const workers = Array.from({ length: Math.min(concurrency, queue.length) }, async () => {
+      while (!destroyed && cursor < queue.length) {
+        const key = queue[cursor++];
+        await ensureKey(key);
+      }
+    });
+    await Promise.all(workers);
+  }
 
   let dotCount = 0;
   let curG = 160;
@@ -551,6 +583,14 @@ export function createPortrait({
     hintBubbleTimer = 0;
     onMoodChange?.(moodIndex);
 
+    const activeKeys = state.theme === "light" ? MOOD_KEYS_LIGHT : MOOD_KEYS_DARK;
+    const reqKey = activeKeys[moodIndex];
+    if (reqKey && !imgBuf[reqKey]) {
+      ensureKey(reqKey).then((data) => {
+        if (data && !destroyed) scheduleHydrate();
+      });
+    }
+
     if (moodIndex === 0) {
       dismissBubble();
       if (prefersReduced && booted) {
@@ -721,23 +761,21 @@ export function createPortrait({
     const isLight = state.theme === "light";
     const keys = isLight ? MOOD_KEYS_LIGHT : MOOD_KEYS_DARK;
     const pKeys = isLight ? POSE_KEYS_LIGHT : POSE_KEYS_DARK;
-    for (let m = 0; m < MOOD_COUNT; m++) {
-      if (!imgBuf[keys[m]]) return;
-    }
-    for (let p = 0; p < POSE_COUNT; p++) {
-      if (!imgBuf[pKeys[p]]) return;
-    }
+    const baseKey = isLight ? "lightCalm" : "darkCalm";
+    const baseData = imgBuf[baseKey];
+    if (!baseData) return;
+    const darkBaseData = imgBuf["darkCalm"] || baseData;
 
     const G = state.grid;
     curG = G;
     const CELL = 500 / G;
 
-    const maps = keys.map((k) => sampleMap(imgBuf[k], G, isLight));
-    const darkMapsRef = isLight ? MOOD_KEYS_DARK.map((k) => sampleMap(imgBuf[k], G, false).intensity) : null;
+    const maps = keys.map((k) => sampleMap(imgBuf[k] || baseData, G, isLight));
+    const darkMapsRef = isLight ? MOOD_KEYS_DARK.map((k) => sampleMap(imgBuf[k] || darkBaseData, G, false).intensity) : null;
     const rads = maps.map((m, idx) => computeRadii(m.intensity, m.goldFlags, G, CELL, isLight, darkMapsRef ? darkMapsRef[idx] : null));
 
-    const pMaps = pKeys.map((k, idx) => (idx === POSE_CENTER ? maps[0] : sampleMap(imgBuf[k], G, isLight)));
-    const darkPoseRef = isLight ? POSE_KEYS_DARK.map((k, idx) => (idx === POSE_CENTER ? darkMapsRef[0] : sampleMap(imgBuf[k], G, false).intensity)) : null;
+    const pMaps = pKeys.map((k, idx) => (idx === POSE_CENTER ? maps[0] : sampleMap(imgBuf[k] || baseData, G, isLight)));
+    const darkPoseRef = isLight ? POSE_KEYS_DARK.map((k, idx) => (idx === POSE_CENTER ? darkMapsRef[0] : sampleMap(imgBuf[k] || darkBaseData, G, false).intensity)) : null;
     pRadsGrid = pMaps.map((m, idx) => (idx === POSE_CENTER ? rads[0] : computeRadii(m.intensity, m.goldFlags, G, CELL, isLight, darkPoseRef ? darkPoseRef[idx] : null)));
     pGoldGrid = pMaps.map((m) => m.goldFlags);
 
@@ -993,6 +1031,10 @@ export function createPortrait({
         simTime = totalDuration;
         mode = "settled";
         guide.settledAt = now;
+        if (needsHydrate) {
+          needsHydrate = false;
+          extractAndBuild(false);
+        }
       }
     } else if (mode === "scattered") {
       scatterBlend += (1 - scatterBlend) * Math.min(1, dt * 6.5);
@@ -1721,21 +1763,59 @@ export function createPortrait({
   stage.addEventListener("click", onStageClick);
   window.addEventListener("resize", onResize);
 
+  function scheduleHydrate() {
+    if (destroyed || !booted) return;
+    if (mode === "play") {
+      needsHydrate = true;
+    } else {
+      needsHydrate = false;
+      extractAndBuild(false);
+    }
+  }
+
+  async function preloadThemeAssets(theme: PortraitTheme) {
+    const isLight = theme === "light";
+    const moodKeys = isLight ? MOOD_KEYS_LIGHT : MOOD_KEYS_DARK;
+    const poseKeys = isLight ? POSE_KEYS_LIGHT : POSE_KEYS_DARK;
+    const extraDark = isLight ? [...MOOD_KEYS_DARK, ...POSE_KEYS_DARK] : [];
+
+    // Prioritize remaining emotion expressions so mood buttons respond immediately
+    await ensureKeys([...moodKeys, ...(isLight ? MOOD_KEYS_DARK : [])], 8);
+    if (destroyed) return;
+    if (state.theme === theme) scheduleHydrate();
+
+    // Stream remaining head-tracking gaze poses in background
+    await ensureKeys([...poseKeys, ...extraDark], 8);
+    if (destroyed) return;
+    if (state.theme === theme) scheduleHydrate();
+  }
+
+  function paintPrebootAmbient() {
+    resizeCanvas();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.setTransform(view.scale, 0, 0, view.scale, view.offX, view.offY);
+    const isLight = state.theme === "light";
+    ctx.fillStyle = isLight ? "rgba(130, 135, 148, 0.32)" : "rgba(102, 107, 120, 0.30)";
+    ctx.beginPath();
+    for (let i = 0; i < ambient.length; i++) {
+      const a = ambient[i];
+      ctx.moveTo(a.x + a.r, a.y);
+      ctx.arc(a.x, a.y, a.r, 0, TAU);
+    }
+    ctx.fill();
+  }
+
   async function boot() {
     initAmbient();
-    resizeCanvas();
-    const keys = Object.keys(MAPS);
-    try {
-      await Promise.all(
-        keys.map(async (k) => {
-          const data = await loadImgData(MAPS[k]);
-          if (!destroyed) imgBuf[k] = data;
-        })
-      );
-    } catch {
-      return;
-    }
+    paintPrebootAmbient();
+
+    const initialTheme = state.theme;
+    const bootKeys = initialTheme === "light" ? ["lightCalm", "darkCalm"] : ["darkCalm"];
+    await ensureKeys(bootKeys, 2);
     if (destroyed) return;
+    if (!imgBuf[initialTheme === "light" ? "lightCalm" : "darkCalm"]) return;
+
     booted = true;
     extractAndBuild(!prefersReduced);
     if (prefersReduced) {
@@ -1743,6 +1823,16 @@ export function createPortrait({
     } else if (!paused) {
       lastTs = 0;
       rafId = requestAnimationFrame(drawFrame);
+    }
+
+    // Load active theme moods + poses in background, then warm opposite theme
+    await preloadThemeAssets(initialTheme);
+    if (destroyed) return;
+    const otherTheme: PortraitTheme = initialTheme === "light" ? "dark" : "light";
+    const otherBase = otherTheme === "light" ? ["lightCalm"] : ["darkCalm"];
+    await ensureKeys(otherBase, 2);
+    if (!destroyed) {
+      await preloadThemeAssets(otherTheme);
     }
   }
 
@@ -1783,6 +1873,17 @@ export function createPortrait({
       if (destroyed || state.theme === nextTheme) return;
       state.theme = nextTheme;
       if (!booted) return;
+      const baseKey = nextTheme === "light" ? "lightCalm" : "darkCalm";
+      if (!imgBuf[baseKey]) {
+        const needed = nextTheme === "light" ? ["lightCalm", "darkCalm"] : ["darkCalm"];
+        ensureKeys(needed, 2).then(() => {
+          if (destroyed || state.theme !== nextTheme) return;
+          extractAndBuild(false);
+          drawFrame(performance.now());
+          preloadThemeAssets(nextTheme);
+        });
+        return;
+      }
       extractAndBuild(false);
       const wasPaused = paused;
       paused = false;

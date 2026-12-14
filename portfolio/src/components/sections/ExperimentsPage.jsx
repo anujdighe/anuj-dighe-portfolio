@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
+import { ArrowUpRight } from 'lucide-react';
 import { EXPERIMENTS_ITEMS } from '../../data/portfolioData';
 import { playTileOpen } from '../../engines/audioEngine';
 
@@ -127,18 +128,33 @@ export default function ExperimentsPage({
   const [isDragging, setIsDragging] = useState(false);
   const [hasPannedOnce, setHasPannedOnce] = useState(false);
   const [focusedIdx, setFocusedIdx] = useState(0);
+  const [isMobile, setIsMobile] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(max-width: 720px)').matches
+  );
 
-  // Lock page scroll while infinite canvas is active
+  // Switch cleanly to native vertical list on mobile viewports (no infinite canvas drag lag)
   useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return undefined;
+    const mq = window.matchMedia('(max-width: 720px)');
+    const onChange = (e) => setIsMobile(e.matches);
+    setIsMobile(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  // Lock page scroll only while desktop infinite canvas is active
+  useEffect(() => {
+    if (isMobile) return undefined;
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
       document.body.style.overflow = prev;
     };
-  }, []);
+  }, [isMobile]);
 
-  // Build feathered masks and draw real previews onto each experiment blob
+  // Build feathered masks and draw real previews onto each desktop experiment blob
   useEffect(() => {
+    if (isMobile) return;
     const masks = {};
 
     EXPERIMENTS_ITEMS.forEach((exp, idx) => {
@@ -165,10 +181,11 @@ export default function ExperimentsPage({
         if (img.complete && img.naturalWidth > 0) renderBlob(img);
       }
     });
-  }, []);
+  }, [isMobile]);
 
-  // Smooth infinite canvas camera loop
+  // Smooth infinite canvas camera loop (desktop only)
   useEffect(() => {
+    if (isMobile) return undefined;
     let rafId = 0;
     let lastFocused = -1;
 
@@ -208,10 +225,11 @@ export default function ExperimentsPage({
 
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
-  }, []);
+  }, [isMobile]);
 
-  // Pointer drag pan with inertia + trackpad pan / wheel zoom
+  // Pointer drag pan with inertia + trackpad pan / wheel zoom (desktop only)
   useEffect(() => {
+    if (isMobile) return undefined;
     const viewport = viewportRef.current;
     if (!viewport) return undefined;
 
@@ -289,7 +307,7 @@ export default function ExperimentsPage({
       window.removeEventListener('pointerup', onPointerUp);
       viewport.removeEventListener('wheel', onWheel);
     };
-  }, [isDetailOpen]);
+  }, [isDetailOpen, isMobile]);
 
   const handleOpenItem = (item, idx) => {
     if (dragMovedRef.current) return;
@@ -320,6 +338,73 @@ export default function ExperimentsPage({
     cam.vx = 0;
     cam.vy = 0;
   };
+
+  if (isMobile) {
+    return (
+      <motion.div
+        id="experimentsPage"
+        className="exp-mobile-page"
+        aria-label="Experiments"
+        initial={{ opacity: 0, y: 6 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: 6 }}
+        transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+      >
+        <section className="grid-band" aria-label="Experiments Header">
+          <div className="grid-cell section-bar">
+            <div className="section-title-group">
+              <h1 className="section-heading">Experiments</h1>
+            </div>
+          </div>
+        </section>
+
+        <section className="grid-band" aria-label="Experiments list">
+          <div className="grid-cell">
+            <div className="exp-mobile-list">
+              {EXPERIMENTS_ITEMS.map((item, idx) => (
+                <article
+                  key={item.id}
+                  className="exp-mobile-card"
+                  role="button"
+                  tabIndex={0}
+                  data-ui-sound="custom"
+                  aria-label={`Open ${item.title}`}
+                  onClick={() => {
+                    playTileOpen(idx % 5);
+                    onSelectExperiment?.(item.id);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      playTileOpen(idx % 5);
+                      onSelectExperiment?.(item.id);
+                    }
+                  }}
+                >
+                  {item.image && (
+                    <div className="exp-mobile-thumb">
+                      <img src={item.image} alt={item.imageAlt || item.title} loading="lazy" />
+                    </div>
+                  )}
+                  <div className="exp-mobile-meta">
+                    <div className="exp-mobile-kicker">
+                      <span>{item.org || item.tag}</span>
+                      <span className="exp-mobile-open">
+                        <span>{item.launchLabel || 'Open'}</span>
+                        <ArrowUpRight size={13} aria-hidden="true" />
+                      </span>
+                    </div>
+                    <h2 className="exp-mobile-title">{item.title}</h2>
+                    {item.desc && <p className="exp-mobile-desc">{item.desc}</p>}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      </motion.div>
+    );
+  }
 
   return (
     <motion.div

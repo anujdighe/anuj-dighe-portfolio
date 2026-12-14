@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Download } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Download, X } from 'lucide-react';
 import { CASE_STUDIES, RESUME_CONTENT, WORK_ITEMS } from '../../data/portfolioData';
 import { ensureAudioCtx, isSoundEnabled, playHoverTick, playSheetSlide, playTileOpen } from '../../engines/audioEngine';
 import PayrollFigure from '../ui/PayrollFigure';
@@ -548,18 +548,6 @@ export default function CaseStudySheet({ activeId, onClose, onSelectCase }) {
             exit={{ x: '104%' }}
             transition={{ duration: 0.36, ease: [0.32, 0.72, 0, 1] }}
           >
-            {/* Mobile-only Esc fallback (no top Dark toggle button) */}
-            <div className="cs-mobile-utils">
-              <button
-                className="cs-mobile-esc"
-                type="button"
-                aria-label="Close sheet"
-                onClick={handleDismiss}
-              >
-                Esc
-              </button>
-            </div>
-
             {/* LEFT STICKY SIDEBAR */}
             <aside className="cs-sidebar">
               <div className="cs-brand">
@@ -591,8 +579,22 @@ export default function CaseStudySheet({ activeId, onClose, onSelectCase }) {
                   </span>
                 </button>
 
-                <div className="cs-company">{isResume ? raw.title : study.company}</div>
-                <div className="cs-tagline">{isResume ? 'Resume · PDF' : study.tagline}</div>
+                <div className="cs-brand-copy">
+                  <div className="cs-company">{isResume ? raw.title : study.company}</div>
+                  <div className="cs-tagline">{isResume ? 'Resume · PDF' : study.tagline}</div>
+                </div>
+              </div>
+
+              {/* Mobile-only circular close button */}
+              <div className="cs-mobile-utils">
+                <button
+                  className="cs-mobile-esc"
+                  type="button"
+                  aria-label="Close sheet"
+                  onClick={handleDismiss}
+                >
+                  <X size={16} strokeWidth={1.85} aria-hidden="true" />
+                </button>
               </div>
 
               {!isResume && study.sections.length > 0 && (
