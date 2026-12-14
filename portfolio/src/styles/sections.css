@@ -2297,7 +2297,7 @@
       display: none !important;
     }
     .about-page {
-      padding-top: var(--nav-h);
+      padding-top: 0;
       /* Entry/exit is driven by framer-motion (mirrored slide-out on back) */
     }
     .about-header-cell {
