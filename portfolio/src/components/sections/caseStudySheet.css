@@ -640,6 +640,7 @@ html[data-theme="light"] .cs-back-cursor[data-detached="true"] {
   gap: 20px;
 }
 
+.cs-nda-note,
 .qm-nda-note {
   display: flex;
   align-items: flex-start;
@@ -652,11 +653,15 @@ html[data-theme="light"] .cs-back-cursor[data-detached="true"] {
   line-height: 1.5;
   color: var(--cs-ink-secondary);
 }
+.cs-nda-note svg,
 .qm-nda-note svg {
   width: 15px;
   height: 15px;
   flex: none;
   margin-top: 2px;
+  color: var(--cs-accent);
+}
+.qm-nda-note svg {
   color: var(--cs-qm-brand);
 }
 

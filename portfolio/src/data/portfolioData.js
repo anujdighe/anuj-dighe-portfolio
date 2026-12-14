@@ -156,8 +156,10 @@ export const CASE_STUDIES = {
             { label: 'Role', pills: ['Product designer'] },
             { label: 'Year', pills: ['2025–26'] },
             { label: 'Project type', pills: ['Design system', 'UI audit', 'Design engineering'] },
-            { label: 'Tools', pills: ['Figma', 'Storybook', 'Claude Code'] }
+            { label: 'Tools', pills: ['Figma', 'Storybook', 'Claude Code'] },
+            { label: 'Confidentiality', pills: ['Under NDA · Sanitized'] }
           ],
+          ndaNote: "To respect SociolinQ Technologies' NDA, proprietary screens and internal product data have been sanitized and reconstructed to showcase the design system and component architecture.",
           sections: [
             {
               id: 'sec-intro',
@@ -240,8 +242,9 @@ export const CASE_STUDIES = {
             { label: 'Role', value: 'Product Designer' },
             { label: 'Scope', value: 'Payroll run flow, shift rosters, attendance exceptions, verification states' },
             { label: 'Tools', value: 'Figma, Storybook, Claude Code' },
-            { label: 'Product Status', value: 'Unreleased enterprise HRMS' }
+            { label: 'Confidentiality', value: 'Under NDA · Sanitized' }
           ],
+          ndaNote: "To respect SociolinQ Technologies' NDA, proprietary screens and employee records have been sanitized and reconstructed to showcase the payroll UX flows and verification states.",
           sections: [
             {
               heading: 'Problem',

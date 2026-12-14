@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Download, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Download, Lock, X } from 'lucide-react';
 import { CASE_STUDIES, RESUME_CONTENT, WORK_ITEMS } from '../../data/portfolioData';
 import { ensureAudioCtx, isSoundEnabled, playHoverTick, playSheetSlide, playTileOpen } from '../../engines/audioEngine';
 import PayrollFigure from '../ui/PayrollFigure';
@@ -245,6 +245,7 @@ function normalizeCaseStudy(activeId, raw) {
     isCeeras,
     logoText: raw.logoText || company.slice(0, 2).toUpperCase(),
     metaGroups,
+    ndaNote: raw.ndaNote,
     sections,
     domainUrl,
     domainLabel,
@@ -687,6 +688,13 @@ export default function CaseStudySheet({ activeId, onClose, onSelectCase }) {
                               </div>
                             </div>
                           ))}
+                        </div>
+                      )}
+
+                      {study.ndaNote && (
+                        <div className="cs-nda-note" role="note" aria-label="Confidentiality notice">
+                          <Lock size={15} strokeWidth={2} aria-hidden="true" />
+                          <span>{study.ndaNote}</span>
                         </div>
                       )}
                     </header>
