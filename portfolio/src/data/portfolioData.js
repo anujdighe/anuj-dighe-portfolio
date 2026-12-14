@@ -87,18 +87,6 @@ export const WORK_GROUPS = {
       demo: 'townsync',
       openDemo: true,
     },
-    {
-      id: 'quizify',
-      index: '03',
-      tag: 'Web App',
-      org: 'Ceeras IT Services · 2025',
-      category: 'product',
-      title: 'Quizify Assessment',
-      desc: 'Distraction-free timed quizzes with clear progress and instant feedback.',
-      metric: 'Web Platform · Interactive UI',
-      image: './assets/proj_quizify.webp',
-      imageAlt: 'Studio photograph of a laptop showing the Quizify interactive assessment and score analytics web interface',
-    },
   ],
 };
 
@@ -534,23 +522,4 @@ export const CASE_STUDIES = {
             },
           ],
         },
-        'quizify': {
-          kicker: 'Ceeras IT Services · 2025',
-          title: 'Quizify Interactive Assessment',
-          cover: './assets/proj_quizify.webp',
-          stats: [
-            { label: 'Role', value: 'UX Design Intern' },
-            { label: 'Duration', value: '6 Months (Feb–Jun 2025)' },
-            { label: 'Focus', value: 'Flows & Prototypes' }
-          ],
-          problem: 'Learners taking timed online assessments faced cluttered question screens, unclear progress indicators, and jarring transitions between questions and review states.',
-          decisions: [
-            'Simplified the active test screen to one focused prompt, clear tabular countdown timer, and unmistakable selected states.',
-            'Conducted quick usability reviews on prototype flows to catch ambiguous navigation before engineering handoff.',
-            'Designed responsive layouts that hold up cleanly on narrow mobile viewports without cramped tap targets.'
-          ],
-          outcome: 'Shipped high-fidelity interactive prototypes for client review during a 6-month UX internship at Ceeras IT Services.',
-          linkText: 'Open Figma Prototype',
-          linkHref: 'https://www.figma.com/design/Og3hfsUcIZBQTmeHcPp1Ty/Quiz_Prototype?node-id=0-1&p=f&t=Ku0xLuwBKztX8sQJ-0'
-        }
       };
