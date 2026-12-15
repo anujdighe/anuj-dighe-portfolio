@@ -233,7 +233,7 @@ html[data-theme="light"] .ld {
   top: 100%;
   margin-top: 9px;
   transform: translateX(-50%);
-  background: var(--figma-blue);
+  background: var(--figma-blue-press);
   color: var(--white);
   font-family: var(--font-sans);
   font-size: var(--text-xs);

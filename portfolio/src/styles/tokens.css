@@ -38,12 +38,13 @@
 
   /* Neutral text & slate scale */
   --slate-900: #14171d;
-  --slate-700: #515662;
-  --slate-600: #64748b;
-  --slate-500: #666b78;
-  --slate-400: #828794;
-  --slate-375: #8b909c;
-  --slate-350: #94a3b8;
+  --slate-700: #4a4f5a;
+  --slate-650: #5a5f6c;
+  --slate-600: #475569;
+  --slate-500: #828898;
+  --slate-400: #5a5f6c;
+  --slate-375: #5a5f6c;
+  --slate-350: #64748b;
   --slate-325: #9fa4b0;
   --slate-300: #a2a6b2;
   --slate-200: #b8bcc6;
@@ -51,17 +52,18 @@
   /* Warm Gold Brand Accents */
   --gold-200: #f5d896;
   --gold-300: #dfb074;
-  --gold-700: #8e5f25;
+  --gold-700: #7e521d;
 
   /* Status & Accent Colors */
   --green-400: #68c996;
   --green-500: #22c55e;
   --emerald-500: #10b981;
   --emerald-600: #059669;
+  --emerald-700: #046c4e;
   --emerald-800: #065f46;
   --emerald-950: #0b1915;
   --amber-500: #f59e0b;
-  --amber-700: #b45309;
+  --amber-700: #9a3412;
   --rose-400: #fb7185;
   --coral-100: #ffd7d2;
   --coral-500: #e26458;
@@ -82,11 +84,11 @@
 
   --figma-blue-500: #0d99ff;
   --figma-blue-600: #0c8ce9;
-  --figma-blue-700: #0a7acc;
+  --figma-blue-700: #0a74c7;
   --figma-purple-500: #8b5cf6;
   --figma-gray-900: #1e1e1e;
   --figma-gray-800: #2c2c2c;
-  --figma-gray-500: #6f737d;
+  --figma-gray-500: #525660;
   --figma-gray-400: #9e9e9e;
   --figma-gray-200: #e5e5e5;
 
@@ -132,22 +134,22 @@
   --fig-ink-muted: #5b6478;
   --fig-ink-label: #5f677b;
   --fig-ink-caption: #5f6879;
-  --fig-ink-foot: #6f7789;
-  --fig-ink-faint: #7a8296;
-  --fig-ink-meta: #8a91a3;
-  --fig-accent-blue: #4a6cf7;
-  --fig-accent-blue-vivid: #2563eb;
+  --fig-ink-foot: #5a6273;
+  --fig-ink-faint: #5e6678;
+  --fig-ink-meta: #626a7c;
+  --fig-accent-blue: #3b5be3;
+  --fig-accent-blue-vivid: #1d4ed8;
   --fig-accent-blue-bg: #e1ecff;
-  --fig-arrow: #b9c2d4;
+  --fig-arrow: #5a6273;
   --fig-dot-orange: #f0a23c;
   --fig-dot-red: #e2605a;
   --fig-dot-green: #3fae72;
   --fig-ok-bg: #e8f6ee;
   --fig-ok-bg-soft: #f7fbf8;
-  --fig-ok-ink: #2c8054;
-  --fig-ok-ink-deep: #2f8a5c;
+  --fig-ok-ink: #1f6a43;
+  --fig-ok-ink-deep: #1f6a43;
   --fig-warn-bg: #fdf2e1;
-  --fig-warn-ink: #a16512;
+  --fig-warn-ink: #8a540b;
   --fig-err-bg: #fdecea;
   --fig-err-ink: #bd3f39;
   --fig-err-muted: #b04a44;
@@ -289,7 +291,7 @@
   --bg-subtle: #121622;
   --ink: #f3efe8;
   --ink-secondary: #a2a6b2;
-  --ink-muted: #666b78;
+  --ink-muted: #828898;
 
   /* Semantic aliases */
   --surface-base: var(--bg);
@@ -382,15 +384,15 @@ html[data-theme="light"] {
   --bg-elev: #fbfaf6;
   --bg-subtle: #edeae2;
   --ink: #14171d;
-  --ink-secondary: #515662;
-  --ink-muted: #828794;
+  --ink-secondary: #4a4f5a;
+  --ink-muted: #5a5f6c;
 
   --surface-hover: rgba(20, 23, 29, 0.025);
   --line: rgba(20, 23, 29, 0.125);
   --line-strong: rgba(20, 23, 29, 0.24);
   --node: rgba(20, 23, 29, 0.30);
 
-  --accent: #8e5f25;
+  --accent: #7e521d;
   --overlay-scrim: rgba(20, 23, 29, 0.42);
   --card-spotlight: rgba(142, 95, 37, 0.05);
   --wordmark-ink: var(--paper-50);
@@ -407,8 +409,8 @@ html[data-theme="light"] {
   --aura-warm: radial-gradient(ellipse 55% 30% at 50% 34%, rgba(226, 200, 148, 0.16), transparent 70%);
 
   --hero-ink: var(--navy-875);
-  --hero-sub: rgba(18, 24, 34, 0.78);
-  --hero-meta: rgba(18, 24, 34, 0.64);
+  --hero-sub: rgba(18, 24, 34, 0.82);
+  --hero-meta: rgba(18, 24, 34, 0.74);
   --hero-shadow: 0 1px 18px rgba(255, 255, 255, 0.45);
   --hero-scrim: linear-gradient(
     180deg,

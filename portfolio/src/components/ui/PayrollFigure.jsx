@@ -197,9 +197,9 @@ function StatesFigure() {
         <>
           <div className="cs-fig-steps">
             <span className="cs-fig-step">Draft</span>
-            <span className="cs-fig-arrow">→</span>
+            <span className="cs-fig-arrow" aria-hidden="true">→</span>
             <span className="cs-fig-step">In review</span>
-            <span className="cs-fig-arrow">→</span>
+            <span className="cs-fig-arrow" aria-hidden="true">→</span>
             <span className="cs-fig-step is-active">Verified</span>
           </div>
           <div className="cs-fig-card">

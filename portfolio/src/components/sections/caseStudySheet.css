@@ -27,13 +27,13 @@
 }
 
 html[data-theme="light"] .cs-layer {
-  --cs-qm-brand: var(--emerald-600);
+  --cs-qm-brand: var(--emerald-700);
   --cs-qm-brand-soft: rgba(16, 185, 129, 0.11);
   --cs-bg-elev: var(--paper-100);
   --cs-bg-subtle: var(--paper-500);
   --cs-ink: var(--ink);
   --cs-ink-secondary: var(--ink-secondary);
-  --cs-ink-muted: var(--slate-375);
+  --cs-ink-muted: var(--ink-muted);
   --cs-line: var(--line);
   --cs-line-strong: rgba(20, 23, 29, 0.16);
   --cs-accent: var(--accent);
@@ -722,7 +722,7 @@ html[data-theme="light"] .cs-back-cursor[data-detached="true"] {
 .qm-hsi-dots span:nth-child(2) { background: var(--macos-amber); }
 .qm-hsi-dots span:nth-child(3) { background: var(--macos-green); }
 .qm-hsi-timer {
-  color: var(--emerald-600);
+  color: var(--emerald-700);
   font-weight: 500;
 }
 .qm-hsi-body {
@@ -768,7 +768,7 @@ html[data-theme="light"] .cs-back-cursor[data-detached="true"] {
 .qm-hsi-overview-label {
   font-size: var(--text-fig-md);
   font-family: var(--cs-font-mono);
-  color: var(--slate-350);
+  color: var(--slate-600);
   text-transform: uppercase;
 }
 .qm-hsi-grid {
@@ -787,7 +787,7 @@ html[data-theme="light"] .cs-back-cursor[data-detached="true"] {
   background: var(--cool-100);
   color: var(--slate-600);
 }
-.qm-hsi-cell.ans { background: rgba(16, 185, 129, 0.14); color: var(--emerald-600); }
+.qm-hsi-cell.ans { background: rgba(16, 185, 129, 0.14); color: var(--emerald-700); }
 .qm-hsi-cell.rev { background: rgba(245, 158, 11, 0.16); color: var(--amber-700); }
 
 .qm-diagram-card {

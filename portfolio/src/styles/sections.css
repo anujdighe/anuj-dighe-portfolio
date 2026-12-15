@@ -3761,7 +3761,6 @@
   color: var(--ink-muted);
   letter-spacing: 0.03em;
   pointer-events: none;
-  opacity: 0.72;
   font-variant-numeric: tabular-nums;
 }
 .exp-world-layer {
@@ -3812,10 +3811,9 @@
   gap: 7px;
   font-size: var(--text-sm);
   letter-spacing: -0.005em;
-  color: var(--ink-secondary);
-  opacity: 0.58;
+  color: var(--ink-muted);
   transform: translateY(2px);
-  transition: opacity 260ms var(--ease-out), transform 260ms var(--ease-out), color 220ms ease;
+  transition: transform 260ms var(--ease-out), color 220ms ease;
   white-space: nowrap;
   pointer-events: none;
 }
