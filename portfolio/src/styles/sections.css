@@ -612,7 +612,7 @@
       position: absolute;
       bottom: 70px;
       left: 50%;
-      transform: translateX(-50%) translateY(4px);
+      transform: translateX(calc(-50% + var(--bubble-shift-x, 0px))) translateY(4px);
       white-space: nowrap;
       padding: 5px 10px;
       border-radius: var(--radius);
@@ -631,7 +631,7 @@
     }
     .meadow-cat.is-talking .kuro-bubble {
       opacity: 1;
-      transform: translateX(-50%) translateY(0);
+      transform: translateX(calc(-50% + var(--bubble-shift-x, 0px))) translateY(0);
     }
     .kuro-hit {
       pointer-events: auto;

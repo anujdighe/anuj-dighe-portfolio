@@ -459,6 +459,32 @@ export function mountHeroMeadow() {
         });
       }
 
+      let lastBubbleMsg = '';
+      let lastBubbleW = 0;
+      let lastBubbleShift = null;
+
+      function updateBubbleClamp(catPosX) {
+        if (!kuroBubble || !kuroWrap.classList.contains('is-talking')) return;
+        const msg = kuroBubble.textContent || '';
+        if (msg !== lastBubbleMsg || !lastBubbleW) {
+          lastBubbleMsg = msg;
+          lastBubbleW = kuroBubble.offsetWidth || 0;
+        }
+        const heroW = heroEl.clientWidth;
+        if (!heroW || !lastBubbleW) return;
+        const pad = 12;
+        const halfW = lastBubbleW * 0.5;
+        const centerX = catPosX + 38;
+        const minCenter = pad + halfW;
+        const maxCenter = Math.max(minCenter, heroW - pad - halfW);
+        const clampedCenter = Math.max(minCenter, Math.min(maxCenter, centerX));
+        const shift = Math.round((clampedCenter - centerX) * 10) / 10;
+        if (shift !== lastBubbleShift) {
+          lastBubbleShift = shift;
+          kuroBubble.style.setProperty('--bubble-shift-x', shift + 'px');
+        }
+      }
+
       function kuroSay(msg, triggerHop, isAngry) {
         if (msg) kuroBubble.textContent = msg;
         kuroWrap.classList.add('is-talking');
@@ -1152,6 +1178,7 @@ export function mountHeroMeadow() {
         }
 
         kuroWrap.style.transform = 'translate3d(' + (catX + extraX).toFixed(1) + 'px,' + (-catGrassY).toFixed(1) + 'px,0)';
+        updateBubbleClamp(catX + extraX);
         if (window.__meadowGrass) {
           const heroH = heroEl.clientHeight;
           window.__meadowGrass.updateEntities(
