@@ -245,8 +245,26 @@ export default function TechStack({ theme = 'dark' }) {
 
     let rafId = 0;
     let lastTime = performance.now();
+    let isInView = true;
+
+    const startLoop = () => {
+      if (rafId || !isInView || document.hidden) return;
+      lastTime = performance.now();
+      rafId = window.requestAnimationFrame(renderFrame);
+    };
+
+    const stopLoop = () => {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
 
     const renderFrame = (now) => {
+      if (!isInView || document.hidden) {
+        rafId = 0;
+        return;
+      }
       const dt = Math.min(0.05, (now - lastTime) / 1000);
       lastTime = now;
 
@@ -386,13 +404,37 @@ export default function TechStack({ theme = 'dark' }) {
         }
       }
 
-      rafId = window.requestAnimationFrame(renderFrame);
+      rafId = 0;
+      if (isInView && !document.hidden) {
+        rafId = window.requestAnimationFrame(renderFrame);
+      }
     };
 
-    rafId = window.requestAnimationFrame(renderFrame);
+    let io = null;
+    if (typeof IntersectionObserver !== 'undefined') {
+      io = new IntersectionObserver(
+        (entries) => {
+          isInView = Boolean(entries[0]?.isIntersecting);
+          if (isInView && !document.hidden) startLoop();
+          else stopLoop();
+        },
+        { rootMargin: '80px 0px', threshold: 0.01 }
+      );
+      io.observe(frameEl);
+    }
+
+    const onVisibilityChange = () => {
+      if (!document.hidden && isInView) startLoop();
+      else stopLoop();
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
+    startLoop();
 
     return () => {
-      window.cancelAnimationFrame(rafId);
+      stopLoop();
+      io?.disconnect();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       ro?.disconnect();
       window.removeEventListener('resize', resizeCanvas);
     };

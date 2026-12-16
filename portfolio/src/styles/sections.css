@@ -353,6 +353,15 @@
       will-change: clip-path;
       pointer-events: none;
     }
+    #heroLayerDay { z-index: var(--z-1); }
+    #heroLayerNight { z-index: var(--z-2); }
+    html[data-theme="light"] #heroLayerDay { z-index: var(--z-2); }
+    html[data-theme="light"] #heroLayerNight { z-index: var(--z-1); }
+    .hero-frame:not(.is-meadow-ready) .celestial-body,
+    .hero-frame:not(.is-meadow-ready) .meadow-bee,
+    .hero-frame:not(.is-meadow-ready) .meadow-cat {
+      opacity: 0;
+    }
     .hero-bg {
       position: absolute;
       inset: 0;
@@ -1691,6 +1700,11 @@
     .nav-links a.is-active::after {
       transform: scaleX(1);
     }
+    @media (hover: none), (pointer: coarse) {
+      nav.nav-links a:not(.is-active)::after {
+        transform: scaleX(0);
+      }
+    }
 
     /* 3. Expandable 04 Experience Accordion Rows (Jakub) */
     .exp-row {
@@ -2137,14 +2151,21 @@
     @media (max-width: 480px) {
       .nav-inner {
         grid-template-columns: auto 1fr auto;
-        padding: 0 12px;
+        padding: 0 10px;
         gap: 6px;
+      }
+      .brand .sig-mark-svg {
+        height: 24px;
       }
       nav.nav-links {
-        gap: 12px;
+        gap: 10px;
+      }
+      nav.nav-links a,
+      nav.nav-links button {
+        font-size: var(--text-sm);
       }
       .nav-actions {
-        gap: 6px;
+        gap: 5px;
       }
       .nav-resume-btn {
         padding: 0 9px !important;

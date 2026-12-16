@@ -51,6 +51,7 @@ export function mountHeroMeadow() {
   let audioUnlocked = true;
   // Shared with destroy(): the Kuro/Bee animation loop lives inside the try block below
   let kuroBeeRafId = null;
+  let heroStageObserver = null;
   try {
 // --- 3B. Living Meadow Atmosphere Canvas (Fireflies & Twinkling Stars / Sunlight Motes) ---
       const heroEl = document.getElementById('heroPlayground');
@@ -800,7 +801,19 @@ export function mountHeroMeadow() {
         }
       });
 
+      let isHeroStageVisible = true;
+      let wasHeroPaused = false;
+
       function tickMeadow(now) {
+        if (!isHeroStageVisible || document.hidden) {
+          kuroBeeRafId = null;
+          wasHeroPaused = true;
+          return;
+        }
+        if (wasHeroPaused) {
+          wasHeroPaused = false;
+          nightBlend = htmlEl.getAttribute('data-theme') === 'dark' ? 1 : 0;
+        }
         try {
           renderAtmosphere(now);
 
@@ -1245,11 +1258,63 @@ export function mountHeroMeadow() {
         } catch (e) {
           console.warn('[meadow] tickMeadow error:', e);
         }
-        kuroBeeRafId = requestAnimationFrame(tickMeadow);
+        if (isHeroStageVisible && !document.hidden) {
+          kuroBeeRafId = requestAnimationFrame(tickMeadow);
+        } else {
+          kuroBeeRafId = null;
+          wasHeroPaused = true;
+        }
       }
 
-      if (kuroBeeRafId) cancelAnimationFrame(kuroBeeRafId);
-      kuroBeeRafId = requestAnimationFrame(tickMeadow);
+      function startKuroBeeLoop() {
+        if (kuroBeeRafId === null && isHeroStageVisible && !document.hidden) {
+          kuroBeeRafId = requestAnimationFrame(tickMeadow);
+        }
+      }
+
+      if (heroEl && typeof IntersectionObserver !== 'undefined') {
+        heroStageObserver = new IntersectionObserver(
+          (entries) => {
+            isHeroStageVisible = Boolean(entries[0]?.isIntersecting);
+            if (isHeroStageVisible && !document.hidden) {
+              startKuroBeeLoop();
+            } else {
+              if (kuroBeeRafId) {
+                cancelAnimationFrame(kuroBeeRafId);
+                kuroBeeRafId = null;
+              }
+              wasHeroPaused = true;
+              updateBeeHum(0, 999, false);
+              stopHoverPurr();
+            }
+          },
+          { rootMargin: '80px 0px', threshold: 0.01 }
+        );
+        heroStageObserver.observe(heroEl);
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && isHeroStageVisible) {
+          startKuroBeeLoop();
+        } else {
+          if (kuroBeeRafId) {
+            cancelAnimationFrame(kuroBeeRafId);
+            kuroBeeRafId = null;
+          }
+          wasHeroPaused = true;
+          updateBeeHum(0, 999, false);
+          stopHoverPurr();
+        }
+      });
+
+      if (kuroWrap) {
+        kuroWrap.style.transform = 'translate3d(' + catX.toFixed(1) + 'px,' + (-catGrassY).toFixed(1) + 'px,0)';
+      }
+      if (beeWrap) {
+        beeWrap.style.transform = 'translate3d(' + beeX.toFixed(1) + 'px,' + beeY.toFixed(1) + 'px,0)';
+      }
+
+      startKuroBeeLoop();
 
       
 // --- Interactive Celestial Day/Night Sweep & Real Botanical Meadow Grass System ---
@@ -1530,6 +1595,7 @@ export function mountHeroMeadow() {
         layerNight.style.clipPath = clipCss;
         placeCelestial(sunBody, outgoingAngle);
         placeCelestial(moonBody, incomingAngle);
+        if (p >= 0.999 && sunBody) sunBody.style.opacity = '0';
       } else {
         layerNight.style.zIndex = '1';
         layerNight.style.clipPath = 'none';
@@ -1537,6 +1603,7 @@ export function mountHeroMeadow() {
         layerDay.style.clipPath = clipCss;
         placeCelestial(moonBody, outgoingAngle);
         placeCelestial(sunBody, incomingAngle);
+        if (p >= 0.999 && moonBody) moonBody.style.opacity = '0';
       }
     }
 
@@ -1806,12 +1873,12 @@ export function mountHeroMeadow() {
   let grassRafId = null;
   let isVisible = true;
   function loop(now) {
-    if (!isVisible) { grassRafId = null; return; }
+    if (!isVisible || document.hidden) { grassRafId = null; return; }
     try { renderFrame(now); } catch (e) { console.warn('[meadowGrass] renderFrame error:', e); }
     grassRafId = requestAnimationFrame(loop);
   }
   function startLoop() {
-    if (grassRafId === null && isVisible) grassRafId = requestAnimationFrame(loop);
+    if (grassRafId === null && isVisible && !document.hidden) grassRafId = requestAnimationFrame(loop);
   }
 
   function resize() {
@@ -1832,9 +1899,13 @@ export function mountHeroMeadow() {
 
   const visObserver = new IntersectionObserver(function (entries) {
     isVisible = entries[0] ? entries[0].isIntersecting : true;
-    if (isVisible && !prefersReduced) startLoop();
-  }, { threshold: 0.02 });
+    if (isVisible && !document.hidden && !prefersReduced) startLoop();
+  }, { rootMargin: '80px 0px', threshold: 0.01 });
   visObserver.observe(heroEl);
+
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && isVisible && !prefersReduced) startLoop();
+  });
 
   const resizeObserver = new ResizeObserver(resize);
   resizeObserver.observe(heroEl);
@@ -1931,6 +2002,7 @@ export function mountHeroMeadow() {
   };
 
   resize();
+  if (heroEl) heroEl.classList.add('is-meadow-ready');
   loadAllSprites();
   if (prefersReduced) renderFrame(performance.now());
   else startLoop();
@@ -1962,7 +2034,10 @@ export function mountHeroMeadow() {
       }
     },
     destroy() {
+      const hEl = document.getElementById('heroPlayground');
+      if (hEl) hEl.classList.remove('is-meadow-ready');
       window.clearInterval(soundSyncInterval);
+      if (heroStageObserver) heroStageObserver.disconnect();
       if (kuroBeeRafId) cancelAnimationFrame(kuroBeeRafId);
       if (window.__meadowGrass && window.__meadowGrass.destroy) {
         window.__meadowGrass.destroy();

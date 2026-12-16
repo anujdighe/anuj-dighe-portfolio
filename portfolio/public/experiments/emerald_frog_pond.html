@@ -1792,6 +1792,7 @@
       // 8. SPRITE INSPECTOR DRAWER (ALL 16 CUTOUT FRAMES)
       // =========================================================================
       function buildSpriteInspector() {
+        if (!spriteGrid) return;
         spriteGrid.innerHTML = "";
         frameCanvases.length = 0;
 

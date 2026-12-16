@@ -367,8 +367,10 @@ function buildCollaborativeTracks(wfSvg, W, H, mapPt) {
   };
 }
 
-export default function FigmaLoader({ enabled = true, onComplete }) {
+export default function FigmaLoader({ enabled = true, onRevealStart, onComplete }) {
   const [mounted, setMounted] = useState(enabled);
+  const onRevealStartRef = useRef(onRevealStart);
+  onRevealStartRef.current = onRevealStart;
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
 
@@ -861,6 +863,7 @@ export default function FigmaLoader({ enabled = true, onComplete }) {
         // Paint frame 0 before hiding DOM so the switch onto pixel canvas is visually seamless
         drawFrameAt(0);
         ld.classList.add('is-disintegrating');
+        onRevealStartRef.current?.();
         document.body.style.overflow = prevOverflow;
 
         // Trigger the exact AboutPortrait airy burst cue if audio is already unlocked

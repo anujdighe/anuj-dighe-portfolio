@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig } from 'framer-motion';
 import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
@@ -7,10 +7,6 @@ import HeroMeadow from './components/sections/HeroMeadow';
 import SelectedWork from './components/sections/SelectedWork';
 import TechStack from './components/sections/TechStack';
 import ExperienceSection from './components/sections/ExperienceSection';
-import AboutPage from './components/sections/AboutPage';
-import ExperimentsPage from './components/sections/ExperimentsPage';
-import CaseStudySheet from './components/sections/CaseStudySheet';
-import ExperimentFullscreen from './components/sections/ExperimentFullscreen';
 import { mountHeroMeadow } from './engines/meadowEngine';
 import { playSheetSlide, playTileOpen } from './engines/audioEngine';
 import { useTheme } from './hooks/useTheme';
@@ -19,6 +15,16 @@ import { useSound } from './hooks/useSound';
 import { useClipboard } from './hooks/useClipboard';
 import { useScrollProgress } from './hooks/useScrollProgress';
 import { useGridStarProximity } from './hooks/useGridStarProximity';
+
+const loadAboutPage = () => import('./components/sections/AboutPage');
+const loadExperimentsPage = () => import('./components/sections/ExperimentsPage');
+const loadCaseStudySheet = () => import('./components/sections/CaseStudySheet');
+const loadExperimentFullscreen = () => import('./components/sections/ExperimentFullscreen');
+
+const AboutPage = lazy(loadAboutPage);
+const ExperimentsPage = lazy(loadExperimentsPage);
+const CaseStudySheet = lazy(loadCaseStudySheet);
+const ExperimentFullscreen = lazy(loadExperimentFullscreen);
 
 export default function App() {
   const meadowRef = useRef(null);
@@ -30,9 +36,18 @@ export default function App() {
   const [loaderDone, setLoaderDone] = useState(
     () => window.location.hash === '#about' || window.location.hash === '#experiments'
   );
+  const [meadowReady, setMeadowReady] = useState(
+    () => window.location.hash === '#about' || window.location.hash === '#experiments'
+  );
   const [activeCaseId, setActiveCaseId] = useState(null);
   const [activeExperimentId, setActiveExperimentId] = useState(null);
-  const handleLoaderComplete = useCallback(() => setLoaderDone(true), []);
+  const [sheetMounted, setSheetMounted] = useState(false);
+  const [expFullMounted, setExpFullMounted] = useState(false);
+  const handleRevealStart = useCallback(() => setMeadowReady(true), []);
+  const handleLoaderComplete = useCallback(() => {
+    setMeadowReady(true);
+    setLoaderDone(true);
+  }, []);
   const handleOpenResume = useCallback(() => {
     playTileOpen();
     setActiveCaseId('resume');
@@ -47,6 +62,36 @@ export default function App() {
 
   useGridStarProximity();
   useUiSounds();
+
+  // Warm lazy chunks only when a visitor shows intent (hover/focus), keeping initial bundle light
+  useEffect(() => {
+    const onIntent = (e) => {
+      const target = e.target;
+      if (!target || typeof target.closest !== 'function') return;
+      if (target.closest('a[href="#about"]')) loadAboutPage();
+      else if (target.closest('a[href="#experiments"], .about-inline-link')) loadExperimentsPage();
+      else if (target.closest('.project-card, #openResumeNav, #openResumeHero')) {
+        loadCaseStudySheet();
+        loadExperimentFullscreen();
+      } else if (target.closest('.exp-blob-node, .exp-mobile-card')) {
+        loadExperimentFullscreen();
+      }
+    };
+    document.addEventListener('pointerover', onIntent, { passive: true });
+    document.addEventListener('focusin', onIntent, { passive: true });
+    return () => {
+      document.removeEventListener('pointerover', onIntent);
+      document.removeEventListener('focusin', onIntent);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (activeCaseId) setSheetMounted(true);
+  }, [activeCaseId]);
+
+  useEffect(() => {
+    if (activeExperimentId) setExpFullMounted(true);
+  }, [activeExperimentId]);
 
   useEffect(() => {
     if ('scrollRestoration' in window.history) {
@@ -67,9 +112,9 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    // Keep the living meadow (Kuro, grass, fireflies) asleep while the loader runs.
-    // It should only come alive once the loader has finished revealing the site.
-    if (!loaderDone) return undefined;
+    // Keep the living meadow asleep while the wireframe loader is opaque, then
+    // mount cleanly right as disintegration begins revealing the hero/footer.
+    if (!meadowReady) return undefined;
     if (activeView === 'home') {
       window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     }
@@ -79,7 +124,7 @@ export default function App() {
       controller.destroy();
       meadowRef.current = null;
     };
-  }, [loaderDone]);
+  }, [meadowReady]);
 
   const prevCaseRef = useRef(null);
   useEffect(() => {
@@ -113,7 +158,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <FigmaLoader enabled={!loaderDone} onComplete={handleLoaderComplete} />
+      <FigmaLoader enabled={!loaderDone} onRevealStart={handleRevealStart} onComplete={handleLoaderComplete} />
       <div
         className="scroll-progress"
         style={{
@@ -152,42 +197,57 @@ export default function App() {
           onCopyEmail={handleCopyEmail}
           theme={theme}
           onToggleTheme={toggleTheme}
-          enabled={loaderDone}
+          enabled={meadowReady}
         />
       </main>
 
-      <AnimatePresence>
-        {activeView === 'experiments' && (
-          <ExperimentsPage
-            key="experiments-page"
-            isDetailOpen={Boolean(activeCaseId || activeExperimentId)}
-            onSelectExperiment={setActiveExperimentId}
+      <Suspense fallback={null}>
+        <AnimatePresence>
+          {activeView === 'experiments' && (
+            <ExperimentsPage
+              key="experiments-page"
+              isDetailOpen={Boolean(activeCaseId || activeExperimentId)}
+              onSelectExperiment={setActiveExperimentId}
+            />
+          )}
+        </AnimatePresence>
+      </Suspense>
+
+      <Suspense fallback={null}>
+        <AnimatePresence>
+          {activeView === 'about' && (
+            <AboutPage
+              key="about-page"
+              onBackHome={() => handleNavigate('home')}
+              onJumpExperiments={handleJumpExperiments}
+              emailCopied={emailCopied}
+              onCopyEmail={handleCopyEmail}
+              theme={theme}
+              onToggleTheme={toggleTheme}
+            />
+          )}
+        </AnimatePresence>
+      </Suspense>
+
+      {(activeCaseId || sheetMounted) && (
+        <Suspense fallback={null}>
+          <CaseStudySheet
+            activeId={activeCaseId}
+            onClose={() => setActiveCaseId(null)}
+            onSelectCase={setActiveCaseId}
           />
-        )}
-        {activeView === 'about' && (
-          <AboutPage
-            key="about-page"
-            onBackHome={() => handleNavigate('home')}
-            onJumpExperiments={handleJumpExperiments}
-            emailCopied={emailCopied}
-            onCopyEmail={handleCopyEmail}
+        </Suspense>
+      )}
+
+      {(activeExperimentId || expFullMounted) && (
+        <Suspense fallback={null}>
+          <ExperimentFullscreen
+            activeId={activeExperimentId}
             theme={theme}
-            onToggleTheme={toggleTheme}
+            onClose={() => setActiveExperimentId(null)}
           />
-        )}
-      </AnimatePresence>
-
-      <CaseStudySheet
-        activeId={activeCaseId}
-        onClose={() => setActiveCaseId(null)}
-        onSelectCase={setActiveCaseId}
-      />
-
-      <ExperimentFullscreen
-        activeId={activeExperimentId}
-        theme={theme}
-        onClose={() => setActiveExperimentId(null)}
-      />
+        </Suspense>
+      )}
     </MotionConfig>
   );
 }

@@ -650,11 +650,13 @@ export function mountFooterMeadow({
 
   // Off-screen pause keeps the footer from burning frames while the user reads.
   let observer = null;
+  let inView = !observer;
   if (typeof IntersectionObserver === 'function' && !prefersReduced) {
     observer = new IntersectionObserver(
       (entries) => {
         const entry = entries[0];
-        if (entry && entry.isIntersecting) {
+        inView = Boolean(entry && entry.isIntersecting);
+        if (inView && !document.hidden) {
           resizeAll();
           start();
         } else {
@@ -665,6 +667,17 @@ export function mountFooterMeadow({
     );
     observer.observe(stage);
   }
+
+  const onVisChange = () => {
+    if (prefersReduced || destroyed) return;
+    if (!document.hidden && inView) {
+      resizeAll();
+      start();
+    } else {
+      stop();
+    }
+  };
+  document.addEventListener('visibilitychange', onVisChange);
 
   let fontsReadyThen = null;
   if (document.fonts && document.fonts.ready) {
@@ -692,6 +705,7 @@ export function mountFooterMeadow({
     destroy() {
       destroyed = true;
       stop();
+      document.removeEventListener('visibilitychange', onVisChange);
       if (observer) observer.disconnect();
       window.removeEventListener('resize', onResize);
       stage.removeEventListener('pointermove', onPointerMove);

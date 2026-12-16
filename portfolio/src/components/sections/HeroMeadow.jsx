@@ -30,14 +30,14 @@ export default function HeroMeadow({ onOpenResume, onCopyEmail, emailCopied }) {
         <div className="hero-frame" id="heroPlayground">
           {/* Exact Same Meadow: East -> West Celestial Clip-Path Sweep (Day <-> Night) */}
           <div className="hero-parallax" id="heroParallax">
-            <div className="hero-scene-layer" id="heroLayerDay" style={{ zIndex: 1 }}>
+            <div className="hero-scene-layer" id="heroLayerDay">
               <img
                 className="hero-bg hero-bg-day"
                 src="./assets/hero_meadow_day.webp"
                 alt="Clear daytime blue sky over a sunlit green grass meadow"
               />
             </div>
-            <div className="hero-scene-layer" id="heroLayerNight" style={{ zIndex: 2 }}>
+            <div className="hero-scene-layer" id="heroLayerNight">
               <img
                 className="hero-bg hero-bg-night"
                 src="./assets/hero_meadow_night.webp"
