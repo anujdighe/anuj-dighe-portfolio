@@ -3,11 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" id="colorSchemeMeta" content="dark" />
     <title>Anuj D. Dighe — Product &amp; UI/UX Designer</title>
     <script>
       try {
         if (localStorage.getItem('anuj_theme') === 'light') {
           document.documentElement.setAttribute('data-theme', 'light');
+          var schemeMeta = document.getElementById('colorSchemeMeta');
+          if (schemeMeta) schemeMeta.setAttribute('content', 'only light');
         }
       } catch (e) {}
     </script>

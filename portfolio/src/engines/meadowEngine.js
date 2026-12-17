@@ -1556,7 +1556,8 @@ export function mountHeroMeadow() {
     const rad = (thetaDeg * Math.PI) / 180;
     const cx = W * 0.50;
     const cy = H * 1.24;
-    const rx = Math.max(W * 0.48, H * 0.68);
+    // Keep desktop landscape orbit untouched while preventing narrow portrait viewports from pushing Sun/Moon past the right edge
+    const rx = W < H ? Math.min(H * 0.68, W * 0.54) : Math.max(W * 0.48, H * 0.68);
     const ry = H * 1.04;
     const x = cx + Math.cos(rad) * rx;
     const y = cy - Math.sin(rad) * ry;

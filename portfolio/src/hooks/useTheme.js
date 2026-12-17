@@ -1,6 +1,16 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ensureAudioCtx, playNightfallSound, playSunriseSound } from '../engines/audioEngine';
 
+function syncDocumentTheme(nextTheme) {
+  document.documentElement.setAttribute('data-theme', nextTheme);
+  const schemeMeta =
+    document.getElementById('colorSchemeMeta') ||
+    document.querySelector('meta[name="color-scheme"]');
+  if (schemeMeta) {
+    schemeMeta.setAttribute('content', nextTheme === 'light' ? 'only light' : 'dark');
+  }
+}
+
 export function useTheme(meadowRef) {
   const [theme, setTheme] = useState(() => {
     try {
@@ -11,7 +21,7 @@ export function useTheme(meadowRef) {
   });
 
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
+    syncDocumentTheme(theme);
     try {
       localStorage.setItem('anuj_theme', theme);
     } catch {}
@@ -33,7 +43,7 @@ export function useTheme(meadowRef) {
 
     if (document.startViewTransition && !prefersReduced) {
       const transition = document.startViewTransition(() => {
-        document.documentElement.setAttribute('data-theme', next);
+        syncDocumentTheme(next);
         setTheme(next);
         meadowRef.current?.prepareForGlobalSweep(next);
       });
