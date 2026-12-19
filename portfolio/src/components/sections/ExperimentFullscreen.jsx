@@ -12,12 +12,26 @@ export default function ExperimentFullscreen({ activeId, theme, onClose }) {
     const onKey = (e) => {
       if (e.key === 'Escape') onClose();
     };
+    const onMessage = (ev) => {
+      if (ev.data && ev.data.type === 'portfolio-close-experiment') onClose();
+    };
     window.addEventListener('keydown', onKey);
+    window.addEventListener('message', onMessage);
     return () => {
       document.body.style.overflow = '';
       window.removeEventListener('keydown', onKey);
+      window.removeEventListener('message', onMessage);
     };
   }, [activeId, onClose]);
+
+  const handleIframeLoad = () => {
+    const win = iframeRef.current?.contentWindow;
+    if (!win) return;
+    try {
+      win.postMessage({ type: 'portfolio-theme', theme }, '*');
+      win.postMessage({ type: 'portfolio-unlock-audio' }, '*');
+    } catch {}
+  };
 
   useEffect(() => {
     if (iframeRef.current && iframeRef.current.contentWindow) {
@@ -63,9 +77,7 @@ export default function ExperimentFullscreen({ activeId, theme, onClose }) {
             className="exp-full-iframe"
             title="Emerald Frog Pond"
             allow="autoplay"
-            onLoad={() => {
-              try { iframeRef.current?.contentWindow?.postMessage({ type: 'portfolio-unlock-audio' }, '*'); } catch {}
-            }}
+            onLoad={handleIframeLoad}
             src={`/experiments/emerald_frog_pond.html#${theme}`}
           />
         ) : data?.liveEmbedUrl ? (
@@ -74,6 +86,7 @@ export default function ExperimentFullscreen({ activeId, theme, onClose }) {
             className="exp-full-iframe"
             title={data.title}
             allow="autoplay"
+            onLoad={handleIframeLoad}
             src={data.liveEmbedUrl}
           />
         ) : data ? (

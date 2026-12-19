@@ -330,10 +330,14 @@ export default function ExperimentsPage({
   };
 
   const handleRecenter = () => {
-    const first = EXPERIMENTS_ITEMS[0] || { x: 0, y: 0 };
+    const count = EXPERIMENTS_ITEMS.length || 1;
+    const center = EXPERIMENTS_ITEMS.reduce(
+      (acc, item) => ({ x: acc.x + item.x / count, y: acc.y + item.y / count }),
+      { x: 0, y: 0 }
+    );
     const cam = camRef.current;
-    cam.tx = -first.x;
-    cam.ty = -first.y;
+    cam.tx = -center.x;
+    cam.ty = -center.y;
     cam.tz = 1;
     cam.vx = 0;
     cam.vy = 0;
@@ -497,7 +501,7 @@ export default function ExperimentsPage({
         <button
           type="button"
           className="exp-tool-mini"
-          title="Recenter on Emerald Frog Pond"
+          title="Recenter canvas"
           aria-label="Recenter canvas"
           onClick={handleRecenter}
         >

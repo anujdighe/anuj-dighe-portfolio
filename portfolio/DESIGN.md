@@ -241,7 +241,7 @@ Always reference semantic z-index tokens so overlays cleanly eclipse floating cu
   - **Mobile (`<= 720px`):** Bypasses the canvas completely in favor of `.exp-mobile-page` native vertical scroll list (`.exp-mobile-card` inside `grid-band`/`grid-cell`, `16/10` sharp thumbnail with bottom hairline, kicker + `Open ↗`, display title, description).
 - **Fullscreen Detail Layer (`ExperimentFullscreen.jsx`):**
   - Fixed below the navbar (`top: calc(var(--nav-h) + 1px)`) with **hard screen edges** (no internal vignette/edge blurs) so the navbar hairline border stays visible above it.
-  - Fixed top-left `.exp-full-back` pill (`← Back`) + `Escape` key closes immediately. Syncs `postMessage({ type: 'portfolio-theme', theme })` to live HTML5 iframe demos (`emerald_frog_pond.html`).
+  - Fixed top-left `.exp-full-back` pill (`← Back`) + `Escape` key closes immediately. Syncs `postMessage({ type: 'portfolio-theme', theme })` and audio unlock to live HTML5 iframe demos (`emerald_frog_pond.html`, `botanical_tree_studio.html`).
 
 ### 8.2 About Tab (`AboutPage.jsx`, `AboutPortrait.tsx`, `portrait.css`)
 - **Flush Alignment:** `.about-page` uses `padding-top: 0` right under sticky navbar. Header cell (`28px 32px`) displays `<h1>About</h1>` and `← Back to Work` (`.about-back-link`).
