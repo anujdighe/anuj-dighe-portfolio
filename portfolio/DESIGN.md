@@ -20,7 +20,7 @@
 5. **Default Theme is `dark`:** `useTheme.js` defaults strictly to `dark` unless `localStorage.anuj_theme === 'light'`. Do not auto-switch on OS `prefers-color-scheme: light`.
 6. **WCAG 2.1 AA Across Both Themes:** Text contrast `>= 4.5:1`; interactive focus rings and meaningful UI borders `>= 3.0:1` against `--bg` and `--bg-subtle` in both `dark` and `html[data-theme="light"]`.
 7. **Minimal Editorial Indexing:** Never prefix section titles (`Selected Work`, `Experience`, `Stack`, `Experiments`, `About`) or `.project-kicker` labels with numeric index prefixes (`01`, `02`, `03`).
-8. **Desktop Reset on Reload:** `main.jsx` & `App.jsx` enforce `history.scrollRestoration = 'manual'` and snap scroll to `(0, 0)` on boot unless the URL hash targets `#about` or `#experiments`.
+8. **Desktop Reset on Reload:** `main.jsx` & `App.jsx` enforce `history.scrollRestoration = 'manual'` and snap scroll to `(0, 0)` on boot unless the URL hash matches a valid deep link (`#about`, `#experiments`, `#resume`, `#work/<id>`, `#experiments/<id>`).
 9. **Component Reuse -> Extend -> Create Gate:** Never invent a brand-new component or CSS class from scratch until you have checked whether an existing component/class already exists, or whether an existing primitive can be stretched cleanly via props or modifiers.
 
 ---
@@ -136,7 +136,7 @@ Always reference semantic z-index tokens so overlays cleanly eclipse floating cu
   - Icon (`14×14`) cross-morphs default icon out (`opacity: 0; scale(0.5); blur(2px)`) and `--accent` checkmark in (`cubic-bezier(0.34, 1.56, 0.64, 1)`, `240ms`).
   - Label (`display: inline-grid; overflow: hidden`) slides `.lbl-default` up `-8px` and `.lbl-copied` (`color: var(--accent)`) up from `+8px` over `200ms–240ms` for **`1850ms`** (`useClipboard`).
 - **`FigmaLoader` (`src/components/ui/FigmaLoader.jsx`):**
-  - Fullscreen onboarding canvas (`--z-loader: 1200`) that keeps living hero & footer meadow engines dormant (`loaderDone === false`) until its pixel-disintegration completes. Skipped immediately on deep links (`#about` / `#experiments`) or `prefers-reduced-motion`. Its top-right `.ld__publish` CTA uses exact `--nd-btn-primary-*` tokens with a `--status-live` (`6px`) glowing dot.
+  - Fullscreen onboarding canvas (`--z-loader: 1200`) that keeps living hero & footer meadow engines dormant (`loaderDone === false`) until its pixel-disintegration completes. Skipped immediately on valid deep links (`#about`, `#experiments`, `#resume`, `#work/<id>`, `#experiments/<id>`) or `prefers-reduced-motion`. Its top-right `.ld__publish` CTA uses exact `--nd-btn-primary-*` tokens with a `--status-live` (`6px`) glowing dot.
 
 ---
 
@@ -210,7 +210,7 @@ Always reference semantic z-index tokens so overlays cleanly eclipse floating cu
 ### 7.2 Selected Work (`SelectedWork.jsx`, `DitherCanvas.jsx`, `FloatingCursor.jsx`)
 - **Card (`.project-card`):** Full-bleed inside `960px` `.grid-cell`, separated by `1px solid var(--line)` (`last-child` borderless). Radial mouse spotlight (`520px`, `--card-spotlight`) tracks `--mx` / `--my`.
 - **Stage (`.dither-stage`):** **MUST keep `border-radius: 0`** and `border: none; border-bottom: 1px solid var(--line);` (`aspect-ratio: 16/10; min-height: 420px`). Optional `DitherCanvas` uses `8×8` Bayer ordered dithering on `pixelSize: 3`.
-- **Single Shot Parity (Desktop & Mobile):** Render the exact same single product shot (`padding: 6.5% 8%` desktop; `padding: 5% 6%` at `<=720px`) inside `.project-shot` — never swap to a stripped-down mobile card layout. `is-demo` frames embed `demo-frame` (`pointer-events: none` click-through).
+- **Single Shot Parity (Desktop & Mobile):** Render the exact same single product shot (`padding: 6.5% 8%` desktop; `padding: 5% 6%` at `<=720px`) inside `.project-shot` — never swap to a stripped-down mobile card layout. `is-demo` frames embed `demo-frame` (`pointer-events: none` click-through, `color-scheme: only light`). Every `public/demos/*.html` **must** declare `<meta name="color-scheme" content="only light" />` and `:root, html, body { color-scheme: only light !important; }` (in `#embed-override` where embedded) so dark-mode parents keep the iframe backdrop transparent and mobile Auto Dark Mode cannot force-darken the card.
 - **Meta (`.project-meta`):** `padding: 28px 28px 48px` desktop (`20px 16px 34px` <=720px) for clean breathing room below the stage. Contains only `.project-kicker` (`Org · Year`), `.project-title` (`22px` / `18px` <=720px, weight `600`), and concise 1-line `.project-desc`.
 - **Floating Work Cursor (`.work-cursor`):**
   - Desktop fine-pointer only (`@media (hover: hover) and (any-pointer: fine)`; hidden on coarse/touch & whenever `.cs-layer[data-open="true"]` or `.exp-full-layer[data-open="true"]` is open).
@@ -322,6 +322,7 @@ New cards, interactive widgets, figures, and tabs must match the craft bar set b
 1. **Card Entry (`portfolio/src/data/portfolioData.js` -> `WORK_ITEMS`):**
    - Add `{ id, index, org: 'Company · 2026', category: 'product', title, desc, image, imageAlt, dither: true }` (or `demo`). Match the `hrms-ds` SociolinQ Design System quality bar.
    - Keep `org` strictly `'Company · Year'` or `'Personal Project · Year'` and `desc` concise (1 line). Do not add extra tags or numbers to the card UI.
+   - Any new `public/demos/*.html` demo **must** declare `<meta name="color-scheme" content="only light" />` and `color-scheme: only light` on `:root, html, body`, and bump `DEMO_VERSION` when modifying existing demo files.
 2. **Dither Backdrop (`portfolio/src/components/ui/DitherCanvas.jsx`):**
    - Add a hex pastel/ink pair `[id]: { bg, fg, sx, sy, cx, cy }` to `DITHER_CONFIG` (or leave omitted to fall back to `.dither-stage.is-plain` gracefully).
 3. **Case Study Data (`portfolioData.js` -> `CASE_STUDIES[id]`):**

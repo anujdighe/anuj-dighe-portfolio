@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="only light" />
   <title>Squidly — Mobile Expense Flow</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -12,6 +13,8 @@
        1. SQUIDLY DESIGN TOKENS & STAGESHOW MOTION CURVES
        ========================================================================== */
     :root {
+      color-scheme: only light;
+
       --page-bg: #f6f5fb;
 
       /* Squidly Brand Palette */
@@ -900,6 +903,9 @@
     }
   </style>
   <style id="embed-override">
+:root, html, body {
+  color-scheme: only light !important;
+}
 html, body {
   background: transparent !important;
   min-height: 100% !important;

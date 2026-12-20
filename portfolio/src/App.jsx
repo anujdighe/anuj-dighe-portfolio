@@ -15,6 +15,7 @@ import { useSound } from './hooks/useSound';
 import { useClipboard } from './hooks/useClipboard';
 import { useScrollProgress } from './hooks/useScrollProgress';
 import { useGridStarProximity } from './hooks/useGridStarProximity';
+import { parseRouteHash, routeToHash, syncUrlHash } from './utils/hashRoute';
 
 const loadAboutPage = () => import('./components/sections/AboutPage');
 const loadExperimentsPage = () => import('./components/sections/ExperimentsPage');
@@ -28,30 +29,68 @@ const ExperimentFullscreen = lazy(loadExperimentFullscreen);
 
 export default function App() {
   const meadowRef = useRef(null);
-  const [activeView, setActiveView] = useState(() => {
-    if (window.location.hash === '#about') return 'about';
-    if (window.location.hash === '#experiments') return 'experiments';
-    return 'home';
-  });
-  const [loaderDone, setLoaderDone] = useState(
-    () => window.location.hash === '#about' || window.location.hash === '#experiments'
+  const initialRouteRef = useRef(undefined);
+  if (initialRouteRef.current === undefined) {
+    initialRouteRef.current = parseRouteHash(window.location.hash);
+  }
+  const initialRoute = initialRouteRef.current;
+
+  const [activeView, setActiveView] = useState(() => initialRoute?.view || 'home');
+  const [loaderDone, setLoaderDone] = useState(() => Boolean(initialRoute));
+  const [meadowReady, setMeadowReady] = useState(() => Boolean(initialRoute));
+  const [activeCaseId, setActiveCaseId] = useState(() => initialRoute?.caseId || null);
+  const [activeExperimentId, setActiveExperimentId] = useState(
+    () => initialRoute?.experimentId || null
   );
-  const [meadowReady, setMeadowReady] = useState(
-    () => window.location.hash === '#about' || window.location.hash === '#experiments'
-  );
-  const [activeCaseId, setActiveCaseId] = useState(null);
-  const [activeExperimentId, setActiveExperimentId] = useState(null);
-  const [sheetMounted, setSheetMounted] = useState(false);
-  const [expFullMounted, setExpFullMounted] = useState(false);
+  const [sheetMounted, setSheetMounted] = useState(() => Boolean(initialRoute?.caseId));
+  const [expFullMounted, setExpFullMounted] = useState(() => Boolean(initialRoute?.experimentId));
+
+  const activeViewRef = useRef(activeView);
+  const activeCaseIdRef = useRef(activeCaseId);
+  const activeExperimentIdRef = useRef(activeExperimentId);
+  activeViewRef.current = activeView;
+  activeCaseIdRef.current = activeCaseId;
+  activeExperimentIdRef.current = activeExperimentId;
+
   const handleRevealStart = useCallback(() => setMeadowReady(true), []);
   const handleLoaderComplete = useCallback(() => {
     setMeadowReady(true);
     setLoaderDone(true);
   }, []);
+
+  const handleSelectCase = useCallback((nextId) => {
+    if (!nextId) return;
+    const mode = activeCaseIdRef.current ? 'replace' : 'push';
+    setActiveExperimentId(null);
+    setActiveCaseId(nextId);
+    syncUrlHash(routeToHash({ view: activeViewRef.current, caseId: nextId }), mode);
+  }, []);
+
+  const handleCloseCase = useCallback(() => {
+    setActiveCaseId(null);
+    syncUrlHash(routeToHash({ view: activeViewRef.current }), 'replace');
+  }, []);
+
+  const handleSelectExperiment = useCallback((nextId) => {
+    if (!nextId) return;
+    const mode = activeExperimentIdRef.current ? 'replace' : 'push';
+    setActiveCaseId(null);
+    setActiveExperimentId(nextId);
+    syncUrlHash(
+      routeToHash({ view: activeViewRef.current, experimentId: nextId }),
+      mode
+    );
+  }, []);
+
+  const handleCloseExperiment = useCallback(() => {
+    setActiveExperimentId(null);
+    syncUrlHash(routeToHash({ view: activeViewRef.current }), 'replace');
+  }, []);
+
   const handleOpenResume = useCallback(() => {
     playTileOpen();
-    setActiveCaseId('resume');
-  }, []);
+    handleSelectCase('resume');
+  }, [handleSelectCase]);
 
   const { theme, toggleTheme } = useTheme(meadowRef);
   const { soundEnabled, toggleSound } = useSound(meadowRef);
@@ -94,11 +133,34 @@ export default function App() {
   }, [activeExperimentId]);
 
   useEffect(() => {
+    const syncFromLocation = () => {
+      const parsed = parseRouteHash(window.location.hash);
+      if (parsed) {
+        setLoaderDone(true);
+        setMeadowReady(true);
+        setActiveView(parsed.view);
+        setActiveCaseId(parsed.caseId);
+        setActiveExperimentId(parsed.experimentId);
+      } else {
+        setActiveCaseId(null);
+        setActiveExperimentId(null);
+        setActiveView('home');
+      }
+    };
+    window.addEventListener('popstate', syncFromLocation);
+    window.addEventListener('hashchange', syncFromLocation);
+    return () => {
+      window.removeEventListener('popstate', syncFromLocation);
+      window.removeEventListener('hashchange', syncFromLocation);
+    };
+  }, []);
+
+  useEffect(() => {
     if ('scrollRestoration' in window.history) {
       window.history.scrollRestoration = 'manual';
     }
     const resetTop = () => {
-      if (window.location.hash !== '#about' && window.location.hash !== '#experiments') {
+      if (!parseRouteHash(window.location.hash)) {
         window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
       }
     };
@@ -126,7 +188,7 @@ export default function App() {
     };
   }, [meadowReady]);
 
-  const prevCaseRef = useRef(null);
+  const prevCaseRef = useRef(initialRoute?.caseId || null);
   useEffect(() => {
     if (prevCaseRef.current !== activeCaseId) {
       if (activeCaseId) playSheetSlide(true);
@@ -139,6 +201,7 @@ export default function App() {
     setActiveExperimentId(null);
     setActiveCaseId(null);
     setActiveView(view);
+    syncUrlHash(routeToHash({ view }), 'push');
     if (view === 'about' || view === 'experiments') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else if (hash) {
@@ -187,8 +250,8 @@ export default function App() {
         />
         <SelectedWork
           isOverlayOpen={isOverlayOpen}
-          onSelectCase={setActiveCaseId}
-          onSelectExperiment={setActiveExperimentId}
+          onSelectCase={handleSelectCase}
+          onSelectExperiment={handleSelectExperiment}
         />
         <TechStack theme={theme} />
         <ExperienceSection />
@@ -207,7 +270,7 @@ export default function App() {
             <ExperimentsPage
               key="experiments-page"
               isDetailOpen={Boolean(activeCaseId || activeExperimentId)}
-              onSelectExperiment={setActiveExperimentId}
+              onSelectExperiment={handleSelectExperiment}
             />
           )}
         </AnimatePresence>
@@ -233,8 +296,8 @@ export default function App() {
         <Suspense fallback={null}>
           <CaseStudySheet
             activeId={activeCaseId}
-            onClose={() => setActiveCaseId(null)}
-            onSelectCase={setActiveCaseId}
+            onClose={handleCloseCase}
+            onSelectCase={handleSelectCase}
           />
         </Suspense>
       )}
@@ -244,7 +307,7 @@ export default function App() {
           <ExperimentFullscreen
             activeId={activeExperimentId}
             theme={theme}
-            onClose={() => setActiveExperimentId(null)}
+            onClose={handleCloseExperiment}
           />
         </Suspense>
       )}
