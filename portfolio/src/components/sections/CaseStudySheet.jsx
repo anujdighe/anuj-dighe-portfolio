@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Download, Lock, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, Download, Lock, Pause, X } from 'lucide-react';
 import { CASE_STUDIES, RESUME_CONTENT, WORK_ITEMS } from '../../data/portfolioData';
 import { ensureAudioCtx, isSoundEnabled, playHoverTick, playSheetSlide, playTileOpen } from '../../engines/audioEngine';
 import PayrollFigure from '../ui/PayrollFigure';
@@ -252,6 +252,54 @@ function normalizeCaseStudy(activeId, raw) {
     prevCase,
     nextCase,
   };
+}
+
+/* Looping showcase video that pauses on pointer hover (or tap on touch) with a quiet Pause pill */
+function LoopVideoMedia({ src, poster, heading }) {
+  const [isPaused, setIsPaused] = useState(false);
+
+  return (
+    <div className="cs-media-full" style={{ cursor: 'default' }}>
+      <div className={`cs-media-inner is-video${isPaused ? ' is-paused' : ''}`}>
+        <video
+          className="cs-live-video"
+          src={src}
+          poster={poster}
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+          onLoadedData={(e) => {
+            if (!e.currentTarget.matches(':hover')) {
+              e.currentTarget.play()?.catch(() => {});
+            }
+          }}
+          onPlay={() => setIsPaused(false)}
+          onPlaying={() => setIsPaused(false)}
+          onPause={() => setIsPaused(true)}
+          onPointerEnter={(e) => {
+            if (e.pointerType !== 'touch') e.currentTarget.pause();
+          }}
+          onPointerLeave={(e) => {
+            if (e.pointerType !== 'touch') e.currentTarget.play()?.catch(() => {});
+          }}
+          onClick={(e) => {
+            if (window.matchMedia?.('(hover: none), (pointer: coarse)').matches) {
+              const vid = e.currentTarget;
+              if (vid.paused) vid.play()?.catch(() => {});
+              else vid.pause();
+            }
+          }}
+          aria-label={`${heading} — screen recording, pauses on hover`}
+        />
+        <span className="cs-video-pause-badge" aria-hidden="true">
+          <Pause size={11} strokeWidth={2.3} />
+          <span>Paused</span>
+        </span>
+      </div>
+    </div>
+  );
 }
 
 export default function CaseStudySheet({ activeId, onClose, onSelectCase }) {
@@ -715,39 +763,11 @@ export default function CaseStudySheet({ activeId, onClose, onSelectCase }) {
                         )}
 
                         {sec.videoUrl && (
-                          <div className="cs-media-full" style={{ cursor: 'default' }}>
-                            <div className="cs-media-inner">
-                              <video
-                                className="cs-live-video"
-                                src={sec.videoUrl}
-                                poster={sec.videoPoster}
-                                autoPlay
-                                muted
-                                loop
-                                playsInline
-                                preload="auto"
-                                onLoadedData={(e) => {
-                                  if (!e.currentTarget.matches(':hover')) {
-                                    e.currentTarget.play()?.catch(() => {});
-                                  }
-                                }}
-                                onPointerEnter={(e) => {
-                                  if (e.pointerType !== 'touch') e.currentTarget.pause();
-                                }}
-                                onPointerLeave={(e) => {
-                                  if (e.pointerType !== 'touch') e.currentTarget.play()?.catch(() => {});
-                                }}
-                                onClick={(e) => {
-                                  if (window.matchMedia?.('(hover: none), (pointer: coarse)').matches) {
-                                    const vid = e.currentTarget;
-                                    if (vid.paused) vid.play()?.catch(() => {});
-                                    else vid.pause();
-                                  }
-                                }}
-                                aria-label={`${sec.heading} — screen recording, pauses on hover`}
-                              />
-                            </div>
-                          </div>
+                          <LoopVideoMedia
+                            src={sec.videoUrl}
+                            poster={sec.videoPoster}
+                            heading={sec.heading}
+                          />
                         )}
 
                         {sec.visual && <PayrollFigure kind={sec.visual} />}
