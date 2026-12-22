@@ -3,15 +3,30 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="color-scheme" content="only light" />
   <title>Quiz Master (Ceeras IT) — Product Shot</title>
+  <script>
+    (function () {
+      function syncScheme(t) {
+        document.documentElement.style.colorScheme = t === 'light' ? 'only light' : 'dark';
+      }
+      try {
+        if (window.parent && window.parent !== window) {
+          var root = window.parent.document.documentElement;
+          syncScheme(root.getAttribute('data-theme'));
+          new MutationObserver(function () {
+            syncScheme(root.getAttribute('data-theme'));
+          }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+        } else {
+          document.documentElement.style.colorScheme = 'only light';
+        }
+      } catch (e) {}
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <style>
     :root {
-      color-scheme: only light;
-
       --qm-emerald: #10b981;
       --qm-emerald-dark: #059669;
       --qm-emerald-soft: rgba(16, 185, 129, 0.12);
@@ -36,7 +51,6 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     html, body {
-      color-scheme: only light;
       width: 100%;
       height: 100%;
       overflow: hidden;
@@ -617,6 +631,10 @@
     .ss-cursor-hand { opacity: 0; transform: translate(-4px, -1px) scale(0.94); }
     .ss-cursor[data-kind="hand"] .ss-cursor-arrow { opacity: 0; transform: scale(0.92); }
     .ss-cursor[data-kind="hand"] .ss-cursor-hand { opacity: 1; transform: translate(-4px, -1px) scale(1); }
+
+    .qm-window {
+      color-scheme: only light;
+    }
 
     @media (prefers-reduced-motion: reduce) {
       .ss-cursor { display: none; }

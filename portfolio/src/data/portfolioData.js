@@ -2,7 +2,7 @@
 
 // Bump when a demo file in /public/demos changes so browsers don't reuse a
 // cached copy of the previous prototype at the same URL.
-export const DEMO_VERSION = '4';
+export const DEMO_VERSION = '5';
 
 export const WORK_ITEMS = [
   {

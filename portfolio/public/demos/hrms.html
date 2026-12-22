@@ -3,15 +3,30 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="color-scheme" content="only light" />
   <title>B2B HRMS Design System — Animated Storybook Demo</title>
+  <script>
+    (function () {
+      function syncScheme(t) {
+        document.documentElement.style.colorScheme = t === 'light' ? 'only light' : 'dark';
+      }
+      try {
+        if (window.parent && window.parent !== window) {
+          var root = window.parent.document.documentElement;
+          syncScheme(root.getAttribute('data-theme'));
+          new MutationObserver(function () {
+            syncScheme(root.getAttribute('data-theme'));
+          }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+        } else {
+          document.documentElement.style.colorScheme = 'only light';
+        }
+      } catch (e) {}
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <style>
     :root {
-      color-scheme: only light;
-
       /* Page & Case Study Ground */
       --page-bg: #ffffff;
       --page-ink: #111111;
@@ -988,8 +1003,8 @@
     }
   </style>
   <style id="embed-override">
-:root, html, body {
-  color-scheme: only light !important;
+.sb-window {
+  color-scheme: only light;
 }
 html, body {
   background: transparent !important;
