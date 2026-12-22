@@ -725,9 +725,26 @@ export default function CaseStudySheet({ activeId, onClose, onSelectCase }) {
                                 muted
                                 loop
                                 playsInline
-                                controls
-                                preload="metadata"
-                                aria-label={`${sec.heading} — screen recording`}
+                                preload="auto"
+                                onLoadedData={(e) => {
+                                  if (!e.currentTarget.matches(':hover')) {
+                                    e.currentTarget.play()?.catch(() => {});
+                                  }
+                                }}
+                                onPointerEnter={(e) => {
+                                  if (e.pointerType !== 'touch') e.currentTarget.pause();
+                                }}
+                                onPointerLeave={(e) => {
+                                  if (e.pointerType !== 'touch') e.currentTarget.play()?.catch(() => {});
+                                }}
+                                onClick={(e) => {
+                                  if (window.matchMedia?.('(hover: none), (pointer: coarse)').matches) {
+                                    const vid = e.currentTarget;
+                                    if (vid.paused) vid.play()?.catch(() => {});
+                                    else vid.pause();
+                                  }
+                                }}
+                                aria-label={`${sec.heading} — screen recording, pauses on hover`}
                               />
                             </div>
                           </div>
